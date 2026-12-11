@@ -179,6 +179,11 @@ for n, 1, BATTLETOWER_PARTY_LENGTH + 1
 sBTMonPrevPrevTrainer{d:n}:: db
 endr
 
+; TM learnset randomizer mode and format signature.
+; Appended after all existing data in this bank so that no existing SRAM offset moves.
+sTMLearnRandMode:: db
+sTMLearnRandSignature:: ds 4
+
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

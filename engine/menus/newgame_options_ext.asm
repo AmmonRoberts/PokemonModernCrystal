@@ -109,6 +109,30 @@ StaticRandOptionHandler::
 .Standard:   db "STANDARD  @"
 .Randomized: db "RANDOMIZED@"
 
+TMLearnRandOptionHandler::
+; Toggles wTMLearnRandMode between TM_LEARN_RAND_STANDARD and TM_LEARN_RAND_RANDOMIZED.
+	ldh a, [hJoyPressed]
+	bit B_PAD_RIGHT, a
+	jr nz, .Toggle
+	bit B_PAD_LEFT, a
+	jr z, .Display
+.Toggle
+	ld a, [wTMLearnRandMode]
+	xor 1                      ; toggle between 0 (STANDARD) and 1 (RANDOMIZED)
+	ld [wTMLearnRandMode], a
+.Display
+	ld a, [wTMLearnRandMode]
+	and a
+	ld de, .Standard
+	jr z, .PlaceStr
+	ld de, .Randomized
+.PlaceStr
+	hlcoord 8, 14
+	call PlaceString
+	ret
+.Standard:   db "STANDARD  @"
+.Randomized: db "RANDOMIZED@"
+
 KantoChallengeOptionHandler::
 ; Cycles wKantoChallengeLevel through OFF, 1 .. 7 levels per badge (right / left in reverse).
 ; Nonzero values scale Kanto gym trainer levels by badges owned and add

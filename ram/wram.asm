@@ -1843,6 +1843,13 @@ wNuzlockeWildFled:: db
 ; Set to 1 when the wild mon flees (random flee or force-switch moves).
 ; NOT set when the player runs. Cleared post-battle.
 
+wTMLearnRandMode:: db
+; TM learnset randomizer mode (see constants/randomizer_constants.asm).
+; 0 = TM_LEARN_RAND_STANDARD (default): base TM compatibility
+; 1 = TM_LEARN_RAND_RANDOMIZED: per-species TM compatibility derived from the trainer and
+;     secret IDs (see engine/items/tm_learn_rand.asm)
+; Saved to sTMLearnRandMode; saves without the format signature load as standard.
+
 
 SECTION "WRAM 1", WRAMX
 

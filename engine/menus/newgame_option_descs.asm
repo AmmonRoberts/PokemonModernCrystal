@@ -85,6 +85,7 @@ GetNewGameOptionDescString:
 	dw .desc_nickname
 	dw .desc_wild_held_rand
 	dw .desc_static_rand
+	dw .desc_tm_learn
 .DescPage3:
 	dw .desc_tm_mode
 	dw .desc_exp_mult
@@ -170,6 +171,12 @@ GetNewGameOptionDescString:
 	db "#MON encounters<LF>"
 	db "(legends, Snorlax,<LF>"
 	db "etc.). Level kept.@"
+
+.desc_tm_learn:
+	db "Randomizes TM and<LF>"
+	db "tutor moves each<LF>"
+	db "#MON can learn.<LF>"
+	db "At least 11 TMs.@"
 
 .desc_tm_mode:
 	db "UNLIMITED: TMs are<LF>"
