@@ -31,6 +31,7 @@ InitCrystalData:
 	xor a
 	ld [wGiftRandMode], a  ; default = GIFT_RAND_STANDARD
 	ld [wTypeMatchupSeed], a
+	ld [wTMLearnRandMode], a ; default = TM_LEARN_RAND_STANDARD
 	ld [wNuzlockeMode], a  ; default = NUZLOCKE_DISABLED
 	ld [wHMMode], a        ; default = HM_MODE_REQUIRED
 	ld [wOWMoveMode], a    ; default = HM_MODE_REQUIRED

@@ -30,6 +30,15 @@ DEF STATIC_RAND_STANDARD   EQU 0 ; standard species (default)
 DEF STATIC_RAND_RANDOMIZED EQU 1 ; random species substituted, level preserved
 DEF NUM_STATIC_RAND_MODES  EQU 2
 
+; TM learnset randomizer mode (stored in wTMLearnRandMode, see ram/wram.asm)
+DEF TM_LEARN_RAND_STANDARD   EQU 0 ; base TM compatibility from the species data (default)
+DEF TM_LEARN_RAND_RANDOMIZED EQU 1 ; per-species TM compatibility derived from the trainer and secret IDs
+DEF NUM_TM_LEARN_RAND_MODES  EQU 2
+
+; TM learnset randomizer tuning (see engine/items/tm_learn_rand.asm)
+DEF TM_LEARN_RAND_GROUPS     EQU 6 ; TMs split into this many groups; each species learns one group (11 of 66)
+DEF TM_LEARN_RAND_EXTRA_MASK EQU 7 ; TMs outside the group are learnable when hash & mask == 0 (1/8)
+
 ; Return codes for GiveXxxGift specials (wScriptVar)
 DEF GIFT_RESULT_DISABLED EQU 0 ; gift is disabled — nothing given
 DEF GIFT_RESULT_PARTY    EQU 1 ; Pokémon (or egg) added to the party

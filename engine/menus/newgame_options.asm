@@ -17,8 +17,9 @@ DEF NUM_NEWGAMEOPTIONS_PAGE1 EQU const_value ; 7
 	const NEWGAMEOPT_AUTO_NICKNAME          ; 2
 	const NEWGAMEOPT_WILD_HELD_ITEM_RAND    ; 3
 	const NEWGAMEOPT_STATIC_RAND            ; 4
-	const NEWGAMEOPT_PAGE2_CONTINUE         ; 5
-DEF NUM_NEWGAMEOPTIONS_PAGE2 EQU const_value ; 6
+	const NEWGAMEOPT_TM_LEARN_RAND          ; 5
+	const NEWGAMEOPT_PAGE2_CONTINUE         ; 6
+DEF NUM_NEWGAMEOPTIONS_PAGE2 EQU const_value ; 7
 
 ; Page 3: Modernization options
 	const_def
@@ -267,6 +268,8 @@ StringNewGameOptionsPage2:
 	db "     :<LF>"
 	db "STATIC #MON<LF>"
 	db "     :<LF>"
+	db "TM LEARN<LF>"
+	db "     :<LF>"
 	db "CONTINUE@"
 
 StringNewGameOptionsPage3:
@@ -364,6 +367,7 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_AutoNickname
 	dw NewGameOptions_WildHeldItemRand
 	dw NewGameOptions_StaticRandomization
+	dw NewGameOptions_TMLearnRandomization
 	dw NewGameOptions_Continue
 
 .PointersPage3:
@@ -844,6 +848,12 @@ NewGameOptions_WildHeldItemRand:
 NewGameOptions_StaticRandomization:
 ; Handler body lives in Crystal Features 1 Ext bank to avoid overflowing Crystal Features 1.
 	farcall StaticRandOptionHandler
+	and a
+	ret
+
+NewGameOptions_TMLearnRandomization:
+; Handler body lives in Crystal Features 1 Ext bank to avoid overflowing Crystal Features 1.
+	farcall TMLearnRandOptionHandler
 	and a
 	ret
 

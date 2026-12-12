@@ -271,6 +271,7 @@ _SaveGameData:
 	call ValidateSave
 	call SaveOptions
 	farcall SaveCrystalData
+	call SaveTMLearnRandMode
 	call SavePlayerData
 	call SavePokemonData
 	call SaveBox
@@ -434,6 +435,26 @@ EraseBattleTowerStatus:
 
 SaveData:
 	call _SaveData
+	ret
+
+SaveTMLearnRandMode:
+	ld a, BANK(sTMLearnRandMode)
+	call OpenSRAM
+	call WriteTMLearnRandMode
+	jp CloseSRAM
+
+WriteTMLearnRandMode:
+; SRAM bank containing sTMLearnRandMode is open.
+	ld a, [wTMLearnRandMode]
+	ld [sTMLearnRandMode], a
+	ld hl, sTMLearnRandSignature
+	ld [hl], $54
+	inc hl
+	ld [hl], $4d
+	inc hl
+	ld [hl], $52
+	inc hl
+	ld [hl], $31
 	ret
 
 Function14d6c: ; unreferenced
@@ -927,6 +948,8 @@ _SaveData:
 	ld a, [hli]
 	ld [sCrystalFlags + 1], a
 
+	call WriteTMLearnRandMode
+
 	jp CloseSRAM
 
 _LoadData:
@@ -945,6 +968,27 @@ _LoadData:
 	ld [hli], a
 	ld a, [sCrystalFlags + 1]
 	ld [hli], a
+
+; Legacy saves lack the TM randomizer format signature.
+	ld hl, sTMLearnRandSignature
+	ld a, [hli]
+	cp $54
+	jr nz, .tm_learn_rand_uninitialized
+	ld a, [hli]
+	cp $4d
+	jr nz, .tm_learn_rand_uninitialized
+	ld a, [hli]
+	cp $52
+	jr nz, .tm_learn_rand_uninitialized
+	ld a, [hl]
+	cp $31
+	jr nz, .tm_learn_rand_uninitialized
+	ld a, [sTMLearnRandMode]
+	jr .tm_learn_rand_loaded
+.tm_learn_rand_uninitialized
+	xor a
+.tm_learn_rand_loaded
+	ld [wTMLearnRandMode], a
 
 	call CloseSRAM
 	; Sanitize wPermafaint on load: preserve only the two user-setting bits (0=permadeath,
@@ -1030,6 +1074,14 @@ _LoadData:
 	xor a
 	ld [wKantoChallengeLevel], a
 .kanto_challenge_level_ok
+	; Sanitize wTMLearnRandMode: new variable — old saves may have garbage here.
+	; Clamp to valid range; out-of-range defaults to TM_LEARN_RAND_STANDARD (0).
+	ld a, [wTMLearnRandMode]
+	cp NUM_TM_LEARN_RAND_MODES
+	jr c, .tm_learn_rand_mode_ok
+	xor a
+	ld [wTMLearnRandMode], a
+.tm_learn_rand_mode_ok
 	; Regenerate the type matchup table from the saved seed.
 	; Old saves have seed=0, so the table will be filled with EFFECTIVE (flag-check also skips table use).
 	farcall GenerateTypeMatchupTable

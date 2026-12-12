@@ -20,6 +20,29 @@ CanLearnTMHMMove:
 
 .found
 	pop hl
+	ld a, c
+	cp NUM_TMS
+	jr c, .check_random
+	cp NUM_TMS + NUM_HMS
+	jr c, .base_flag
+.check_random
+	ld a, [wTMLearnRandMode]
+	cp TM_LEARN_RAND_RANDOMIZED
+	jr nz, .base_flag
+	ld a, b
+	cp ROCK_SMASH
+	jr nz, .randomized
+	push bc
+	call .base_flag
+	ld a, c
+	pop bc
+	and a
+	jr z, .randomized
+	ld c, 1
+	ret
+.randomized
+	jp TMLearnRandCanLearn
+.base_flag
 	ld b, CHECK_FLAG
 	push de
 	ld d, 0
@@ -44,3 +67,4 @@ GetTMHMMove:
 	ret
 
 INCLUDE "data/moves/tmhm_moves.asm"
+INCLUDE "engine/items/tm_learn_rand.asm"

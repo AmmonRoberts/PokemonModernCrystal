@@ -60,6 +60,7 @@ DEF DEBUGROOMMENU_NUM_PAGES EQU const_value
 	const DEBUGROOMMENUITEM_ENEMY_DMG_MULT      ; 2e
 	const DEBUGROOMMENUITEM_PLAYER_DMG_MULT     ; 2f
 	const DEBUGROOMMENUITEM_KANTO_CHALLENGE     ; 30
+	const DEBUGROOMMENUITEM_TM_LEARN_RANDO      ; 31
 
 _DebugRoom::
 	ldh a, [hJoyDown]
@@ -104,6 +105,7 @@ _DebugRoom::
 	call DebugRoom_PrintEnemyDmgMult
 	call DebugRoom_PrintPlayerDmgMult
 	call DebugRoom_PrintKantoChallenge
+	call DebugRoom_PrintTMLearnRando
 	jr .status_done
 .page6_status
 	call DebugRoom_PrintBossRando
@@ -264,6 +266,7 @@ _DebugRoom::
 	db "ENEMY DMG@"
 	db "PLAYER DMG@"
 	db "KANTO LV/BDG@"
+	db "TM LEARN RAND@"
 .Jumptable:
 ; entries correspond to DEBUGROOMMENUITEM_* constants
 	dw DebugRoomMenu_SpClear
@@ -315,6 +318,7 @@ _DebugRoom::
 	dw DebugRoomMenu_EnemyDmgMult
 	dw DebugRoomMenu_PlayerDmgMult
 	dw DebugRoomMenu_KantoChallenge
+	dw DebugRoomMenu_TMLearnRando
 
 .MenuItems:
 ; entries correspond to DEBUGROOMMENU_* constants
@@ -392,12 +396,13 @@ _DebugRoom::
 	db -1
 
 	; DEBUGROOMMENU_PAGE_7
-	db 6
+	db 7
 	db DEBUGROOMMENUITEM_HELD_ITEM_RATE
 	db DEBUGROOMMENUITEM_STATIC_RANDO
 	db DEBUGROOMMENUITEM_ENEMY_DMG_MULT
 	db DEBUGROOMMENUITEM_PLAYER_DMG_MULT
 	db DEBUGROOMMENUITEM_KANTO_CHALLENGE
+	db DEBUGROOMMENUITEM_TM_LEARN_RANDO
 	db DEBUGROOMMENUITEM_NEXT
 	db -1
 
@@ -1134,6 +1139,35 @@ DebugRoom_PrintStaticRando:
 	ret
 
 .Label:      db "STC:@"
+.Standard:   db " STD@"
+.Randomized: db "RAND@"
+
+DebugRoomMenu_TMLearnRando:
+; Toggles wTMLearnRandMode between TM_LEARN_RAND_STANDARD and TM_LEARN_RAND_RANDOMIZED.
+	ld a, [wTMLearnRandMode]
+	inc a
+	cp NUM_TM_LEARN_RAND_MODES
+	jr c, .ok
+	xor a
+.ok
+	ld [wTMLearnRandMode], a
+	ret
+
+DebugRoom_PrintTMLearnRando:
+	hlcoord 16, 10
+	ld de, .Label
+	call PlaceString
+	ld a, [wTMLearnRandMode]
+	and a
+	hlcoord 16, 11
+	ld de, .Standard
+	jr z, .ok
+	ld de, .Randomized
+.ok
+	call PlaceString
+	ret
+
+.Label:      db "TML:@"
 .Standard:   db " STD@"
 .Randomized: db "RAND@"
 
