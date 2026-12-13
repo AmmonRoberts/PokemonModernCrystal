@@ -1409,41 +1409,8 @@ BattleCommand_Stab:
 	push bc
 	push de
 	ld a, b
-	cp SPECIAL
-	jr c, .atk_ok
-	sub 10
-.atk_ok:
-; a = compact attacker; compute a*18
-	ld c, a
-	add a		; *2
-	ld e, a
-	add a		; *4
-	add a		; *8
-	add a		; *16
-	add e		; *18
-; add compact defender
-	ld e, a
-	ld a, d
-	cp SPECIAL
-	jr c, .def_ok
-	sub 10
-.def_ok:
-	add e			; a = table index
-	ld c, a
-	ld b, 0
-; Switch to WRAMX bank 2 for wTypeMatchupTable, save old bank on stack
-	ldh a, [rWBK]
-	push af
-	ld a, BANK(wTypeMatchupTable)
-	ldh [rWBK], a
-	ld hl, wTypeMatchupTable
-	add hl, bc
-	ld a, [hl]		; effectiveness value
-; Restore WRAMX bank
-	ld b, a
-	pop af
-	ldh [rWBK], a
-	ld a, b
+	ld e, d
+	call GetRandomTypeMatchup
 	and a
 	jr nz, .not_immune
 ; NO_EFFECT: flag as miss
@@ -1608,43 +1575,9 @@ CheckTypeMatchup:
 ; d = attacker type, b = defender type; multiply wTypeMatchup by table entry
 	push bc
 	push de
-; compact attacker (d): if >= SPECIAL subtract 10
 	ld a, d
-	cp SPECIAL
-	jr c, .atk_ok
-	sub 10
-.atk_ok:
-; compute row offset = compact_attacker * 18
-	ld c, a
-	add a		; *2
-	ld e, a
-	add a		; *4
-	add a		; *8
-	add a		; *16
-	add e		; *18
-; add compact defender (b)
-	ld e, a
-	ld a, b
-	cp SPECIAL
-	jr c, .def_ok
-	sub 10
-.def_ok:
-	add e			; a = table index
-	ld c, a
-	ld b, 0
-; Switch to WRAMX bank 2 for wTypeMatchupTable, save old bank on stack
-	ldh a, [rWBK]
-	push af
-	ld a, BANK(wTypeMatchupTable)
-	ldh [rWBK], a
-	ld hl, wTypeMatchupTable
-	add hl, bc
-	ld a, [hl]		; effectiveness value
-; Restore WRAMX bank
-	ld b, a
-	pop af
-	ldh [rWBK], a
-	ld a, b
+	ld e, b
+	call GetRandomTypeMatchup
 	and a
 	jr nz, .not_immune_check
 ; NO_EFFECT: collapse wTypeMatchup to 0
@@ -1671,6 +1604,42 @@ CheckTypeMatchup:
 	ld [wTypeMatchup], a
 	pop de
 	pop bc
+	ret
+
+GetRandomTypeMatchup:
+; a = attacker type, e = defender type; returns effectiveness in a.
+	cp SPECIAL
+	jr c, .attacker_ok
+	sub 10
+.attacker_ok:
+	ld l, a
+	ld h, 0
+	add hl, hl
+	ld c, l
+	ld b, h
+	add hl, hl
+	add hl, hl
+	add hl, hl
+	add hl, bc
+	ld a, e
+	cp SPECIAL
+	jr c, .defender_ok
+	sub 10
+.defender_ok:
+	ld c, a
+	ld b, 0
+	add hl, bc
+	ld bc, wTypeMatchupTable
+	add hl, bc
+	ldh a, [rWBK]
+	push af
+	ld a, BANK(wTypeMatchupTable)
+	ldh [rWBK], a
+	ld a, [hl]
+	ld b, a
+	pop af
+	ldh [rWBK], a
+	ld a, b
 	ret
 
 BattleCommand_ResetTypeMatchup:

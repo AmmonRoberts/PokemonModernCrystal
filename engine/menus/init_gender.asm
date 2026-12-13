@@ -30,7 +30,6 @@ InitCrystalData:
 	ld [wPartyLimit], a
 	xor a
 	ld [wGiftRandMode], a  ; default = GIFT_RAND_STANDARD
-	ld [wTypeMatchupSeed], a
 	ld [wTMLearnRandMode], a ; default = TM_LEARN_RAND_STANDARD
 	ld [wNuzlockeMode], a  ; default = NUZLOCKE_DISABLED
 	ld [wHMMode], a        ; default = HM_MODE_REQUIRED
@@ -120,10 +119,9 @@ AreYouABoyOrAreYouAGirlText:
 ; have been removed and replaced by the unified _NewGameOptions menu
 
 GenerateTypeMatchupTable:
-; Regenerate wTypeMatchupTable from wTypeMatchupSeed.
-; Must be called after wTypeMatchupSeed is set (new game) or loaded (continue).
-; wTypeMatchupSeed lives in WRAMX bank 1; wTypeMatchupTable lives in WRAMX bank 2.
-; Uses a 16-bit Galois LFSR seeded from wTypeMatchupSeed.
+; Regenerate wTypeMatchupTable from the trainer and secret IDs.
+; Inputs are read from WRAMX bank 1 before switching to the table in bank 2.
+; Uses a 16-bit Galois LFSR.
 ; RANDFLAG_TYPE_RAND_F (bit 4) clear: fill EFFECTIVE (standard).
 ; RANDFLAG_TYPE_RAND_F set, RANDFLAG_TYPE_BALANCED_F (bit 5) clear: fully random.
 ; Both bits set (BALANCED mode): random, then cap each attacker row to at most 2 NO_EFFECT.
@@ -138,10 +136,16 @@ GenerateTypeMatchupTable:
 	push hl
 
 	; --- Read inputs from WRAMX bank 1 before any bank switch ---
-	; Seed -> HL: H = wTypeMatchupSeed, L = 0 (1-byte seed in H for 255 unique starts)
-	ld a, [wTypeMatchupSeed]
+	ld a, [wPlayerID]
+	ld l, a
+	ld a, [wSecretID]
+	xor l
+	ld l, a
+	ld a, [wPlayerID + 1]
 	ld h, a
-	ld l, 0
+	ld a, [wSecretID + 1]
+	xor h
+	ld h, a
 	; Type rand mode bits -> B (bit 4 = any rand, bit 5 = balanced)
 	ld a, [wRandoFlags]
 	and (1 << RANDFLAG_TYPE_RAND_F) | (1 << RANDFLAG_TYPE_BALANCED_F)
