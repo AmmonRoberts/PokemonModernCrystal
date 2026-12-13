@@ -2960,10 +2960,8 @@ wGiftRandMode::
 ; 2 = GIFT_RAND_DISABLED:  do not give gift Pokémon at all
 ; Old saves have 0 here on load (treated as STANDARD).
 	db
-wTypeMatchupSeed:: db
-; One-byte seed used to generate wTypeMatchupTable on new game and save-load.
-; Saved in sCrystalData so the chart stays consistent across a save file.
-; Old saves have 0 here, which produces a deterministic (all-EFFECTIVE) table.
+; Former type matchup seed; reserved to preserve subsequent save offsets.
+	ds 1
 wHMMode:: db
 ; HM requirement mode. 0 = HM_MODE_REQUIRED (default), 1 = HM_MODE_LEARNABLE, 2 = HM_MODE_FREE.
 ; Old saves have whatever was in that SRAM slot; sanitized to HM_MODE_REQUIRED on load.
@@ -3776,7 +3774,7 @@ wWindowStackBottom:: ds 1
 ENDSECTION
 
 
-; Placed in WRAMX bank 2; regenerated from wTypeMatchupSeed each new game / save load.
+; Placed in WRAMX bank 2; regenerated on new game and save load.
 SECTION "Type Matchup Table", WRAMX
 
 ; CompactType: physical types 0-9 → index 0-9; special types 20-27 → index 10-17.

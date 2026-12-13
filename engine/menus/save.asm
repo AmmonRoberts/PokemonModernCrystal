@@ -1082,8 +1082,7 @@ _LoadData:
 	xor a
 	ld [wTMLearnRandMode], a
 .tm_learn_rand_mode_ok
-	; Regenerate the type matchup table from the saved seed.
-	; Old saves have seed=0, so the table will be filled with EFFECTIVE (flag-check also skips table use).
+	; Regenerate the type matchup table from the trainer and secret IDs.
 	farcall GenerateTypeMatchupTable
 	; TODO: REMOVE BEFORE FULL RELEASE!
 	; One-time migration: initialize BOSS_RAND_F from TRAINER_RAND_F on older saves.

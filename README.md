@@ -16,6 +16,9 @@ When starting a new game, you can configure options across multiple pages:
 - **Overworld Items** - Standard or Randomized
 - **Berries** - Standard or Randomized
 - **Nicknames** - Standard or Randomized
+- **Type Matchups** - Standard, Randomized, or Balanced. Charts derive from the
+  trainer and secret IDs. Existing randomized charts change after upgrading; editing
+  either ID changes the chart after reload.
 
 **Challenge & Convenience Options**
 - **TM Mode** - Standard (consumable) or Unlimited use
