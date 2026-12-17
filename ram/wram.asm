@@ -1850,6 +1850,9 @@ wTMLearnRandMode:: db
 ;     secret IDs (see engine/items/tm_learn_rand.asm)
 ; Saved to sTMLearnRandMode; saves without the format signature load as standard.
 
+wLevelMoveRandMode:: db
+; 0 = standard level-up moves, 1 = randomly rolled moves.
+
 
 SECTION "WRAM 1", WRAMX
 

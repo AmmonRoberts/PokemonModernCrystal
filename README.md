@@ -19,6 +19,10 @@ When starting a new game, you can configure options across multiple pages:
 - **Type Matchups** - Standard, Randomized, or Balanced. Charts derive from the
   trainer and secret IDs. Existing randomized charts change after upgrading; editing
   either ID changes the chart after reload.
+- **Level-up Moves** - Keep each species' learn levels but roll a new move each
+  time a level-up move is generated, including starting moves. Trainer-specified
+  moves, special gift moves, and inherited egg moves remain unchanged. Randomized
+  starting moves are not guaranteed to include an attacking move.
 
 **Challenge & Convenience Options**
 - **TM Mode** - Standard (consumable) or Unlimited use
@@ -41,7 +45,7 @@ When starting a new game, you can configure options across multiple pages:
 - **SELECT to reorder party** - Press SELECT in the party menu to quickly move Pokémon
 - **Self-trade NPC** - Trade with yourself to evolve trade-evolution Pokémon without a second game
 - **Catching tutorial is opt-in** - The "how to catch a Pokémon" tutorial no longer interrupts you; talk to the NPC if you want it
-- **All Pokemon have at least one attacking move at level 5** - All starter Pokémon now are guaranteed to have at least one attacking move
+- **All Pokemon have at least one attacking move at level 5** - With standard level-up moves, all starter Pokémon are guaranteed to have at least one attacking move
 
 ## Planned Features
 The following features are planned for future releases:
@@ -49,7 +53,6 @@ The following features are planned for future releases:
 - Nuzlocke mode rules enforcement
 - Randomized held items
 - Randomized cries
-- Randomized movesets and learnsets
 - Buy all TMs (possibly expensive)
 - No-heal Pokémon Center challenge mode
 - Access PC from phone

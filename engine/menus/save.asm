@@ -455,6 +455,16 @@ WriteTMLearnRandMode:
 	ld [hl], $52
 	inc hl
 	ld [hl], $31
+	ld a, [wLevelMoveRandMode]
+	ld [sLevelMoveRandMode], a
+	ld hl, sLevelMoveRandSignature
+	ld [hl], $4c
+	inc hl
+	ld [hl], $4d
+	inc hl
+	ld [hl], $52
+	inc hl
+	ld [hl], $31
 	ret
 
 Function14d6c: ; unreferenced
@@ -989,6 +999,27 @@ _LoadData:
 	xor a
 .tm_learn_rand_loaded
 	ld [wTMLearnRandMode], a
+
+	ld hl, sLevelMoveRandSignature
+	ld a, [hli]
+	cp $4c
+	jr nz, .level_move_rand_uninitialized
+	ld a, [hli]
+	cp $4d
+	jr nz, .level_move_rand_uninitialized
+	ld a, [hli]
+	cp $52
+	jr nz, .level_move_rand_uninitialized
+	ld a, [hl]
+	cp $31
+	jr nz, .level_move_rand_uninitialized
+	ld a, [sLevelMoveRandMode]
+	cp 2
+	jr c, .level_move_rand_loaded
+.level_move_rand_uninitialized
+	xor a
+.level_move_rand_loaded
+	ld [wLevelMoveRandMode], a
 
 	call CloseSRAM
 	; Sanitize wPermafaint on load: preserve only the two user-setting bits (0=permadeath,
