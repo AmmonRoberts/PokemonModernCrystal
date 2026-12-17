@@ -45,7 +45,9 @@ GetNewGameOptionDescString:
 	jr z, .page4
 	cp 4
 	jr z, .page5
-	ld hl, .DescPage6
+	cp 5
+	jr z, .page6
+	ld hl, .DescPage7
 	jr .lookup
 .page1:
 	ld hl, .DescPage1
@@ -61,6 +63,9 @@ GetNewGameOptionDescString:
 	jr .lookup
 .page5:
 	ld hl, .DescPage5
+	jr .lookup
+.page6:
+	ld hl, .DescPage6
 .lookup:
 	ld a, [wJumptableIndex]
 	ld e, a
@@ -87,24 +92,27 @@ GetNewGameOptionDescString:
 	dw .desc_static_rand
 	dw .desc_tm_learn
 .DescPage3:
+	dw .desc_level_moves
+.DescPage4:
 	dw .desc_tm_mode
 	dw .desc_exp_mult
 	dw .desc_money_mult
 	dw .desc_rare_candy
 	dw .desc_poison
 	dw .desc_wild_drop
-.DescPage4:
+.DescPage5:
 	dw .desc_tm_vendor
 	dw .desc_more_held
 	dw .desc_held_rate
-.DescPage5:
+	dw .desc_enemy_damage
+.DescPage6:
 	dw .desc_permadeath
 	dw .desc_reset_wipe
 	dw .desc_party_limit
 	dw .desc_first_enc
 	dw .desc_hm_req
 	dw .desc_ow_move
-.DescPage6:
+.DescPage7:
 	dw .desc_kanto_challenge
 
 ; ---- Description strings (max 18 chars per line, with 5 lines) ----
@@ -274,3 +282,13 @@ GetNewGameOptionDescString:
 	db "N per badge owned.<LF>"
 	db "Leaders get extra<LF>"
 	db "#MON.@"
+
+.desc_level_moves:
+	db "Moves are rolled<LF>"
+	db "at each learnset<LF>"
+	db "level, including<LF>"
+	db "starting moves.@"
+
+.desc_enemy_damage:
+	db "Multiplies damage<LF>"
+	db "from enemy moves.@"

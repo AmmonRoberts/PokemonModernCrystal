@@ -184,6 +184,10 @@ endr
 sTMLearnRandMode:: db
 sTMLearnRandSignature:: ds 4
 
+; Appended separately so saves predating this option retain their existing layout.
+sLevelMoveRandMode:: db
+sLevelMoveRandSignature:: ds 4
+
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

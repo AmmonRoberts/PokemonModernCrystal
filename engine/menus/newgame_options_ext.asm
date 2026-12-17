@@ -133,6 +133,26 @@ TMLearnRandOptionHandler::
 .Standard:   db "STANDARD  @"
 .Randomized: db "RANDOMIZED@"
 
+LevelMoveRandOptionHandler::
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	jr z, .Display
+	ld a, [wLevelMoveRandMode]
+	xor 1
+	ld [wLevelMoveRandMode], a
+.Display
+	ld a, [wLevelMoveRandMode]
+	and a
+	ld de, .Standard
+	jr z, .PlaceStr
+	ld de, .Randomized
+.PlaceStr
+	hlcoord 8, 4
+	call PlaceString
+	ret
+.Standard:   db "STANDARD  @"
+.Randomized: db "RANDOMIZED@"
+
 KantoChallengeOptionHandler::
 ; Cycles wKantoChallengeLevel through OFF, 1 .. 7 levels per badge (right / left in reverse).
 ; Nonzero values scale Kanto gym trainer levels by badges owned and add

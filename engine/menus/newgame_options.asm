@@ -21,7 +21,13 @@ DEF NUM_NEWGAMEOPTIONS_PAGE1 EQU const_value ; 7
 	const NEWGAMEOPT_PAGE2_CONTINUE         ; 6
 DEF NUM_NEWGAMEOPTIONS_PAGE2 EQU const_value ; 7
 
-; Page 3: Modernization options
+; Page 3: More Randomizer options
+	const_def
+	const NEWGAMEOPT_LEVEL_MOVE_RAND ; 0
+	const NEWGAMEOPT_PAGE3_CONTINUE  ; 1
+DEF NUM_NEWGAMEOPTIONS_PAGE3 EQU const_value ; 2
+
+; Page 4: Modernization options
 	const_def
 	const NEWGAMEOPT_TM_MODE          ; 0
 	const NEWGAMEOPT_EXP_MULTIPLIER   ; 1
@@ -29,19 +35,19 @@ DEF NUM_NEWGAMEOPTIONS_PAGE2 EQU const_value ; 7
 	const NEWGAMEOPT_RARE_CANDY_MART  ; 3
 	const NEWGAMEOPT_POISON_SURVIVAL  ; 4
 	const NEWGAMEOPT_WILD_ITEM_DROP   ; 5
-	const NEWGAMEOPT_PAGE3_CONTINUE   ; 6
-DEF NUM_NEWGAMEOPTIONS_PAGE3 EQU const_value ; 7
+	const NEWGAMEOPT_PAGE4_CONTINUE   ; 6
+DEF NUM_NEWGAMEOPTIONS_PAGE4 EQU const_value ; 7
 
-; Page 4: Modernization options (continued)
+; Page 5: Modernization options (continued)
 	const_def
 	const NEWGAMEOPT_TM_VENDOR           ; 0
 	const NEWGAMEOPT_WILD_HELD_ITEM_MOD  ; 1
 	const NEWGAMEOPT_HELD_ITEM_RATE      ; 2
 	const NEWGAMEOPT_ENEMY_DAMAGE_MULT   ; 3
-	const NEWGAMEOPT_PAGE4_CONTINUE      ; 4
-DEF NUM_NEWGAMEOPTIONS_PAGE4 EQU const_value ; 5
+	const NEWGAMEOPT_PAGE5_CONTINUE      ; 4
+DEF NUM_NEWGAMEOPTIONS_PAGE5 EQU const_value ; 5
 
-; Page 5: Nuzlocke/Challenge options
+; Page 6: Nuzlocke/Challenge options
 	const_def
 	const NEWGAMEOPT_PERMADEATH       ; 0
 	const NEWGAMEOPT_RESET_ON_WIPE    ; 1
@@ -49,14 +55,14 @@ DEF NUM_NEWGAMEOPTIONS_PAGE4 EQU const_value ; 5
 	const NEWGAMEOPT_FIRST_ENCOUNTER  ; 3
 	const NEWGAMEOPT_HM_REQUIRED      ; 4
 	const NEWGAMEOPT_OW_MOVE_REQUIRED ; 5
-	const NEWGAMEOPT_PAGE5_CONTINUE   ; 6
-DEF NUM_NEWGAMEOPTIONS_PAGE5 EQU const_value ; 7
+	const NEWGAMEOPT_PAGE6_CONTINUE   ; 6
+DEF NUM_NEWGAMEOPTIONS_PAGE6 EQU const_value ; 7
 
-; Page 6: Kanto Challenge Mode
+; Page 7: Additional options
 	const_def
-	const NEWGAMEOPT_KANTO_CHALLENGE  ; 0
-	const NEWGAMEOPT_PAGE6_CONTINUE   ; 1
-DEF NUM_NEWGAMEOPTIONS_PAGE6 EQU const_value ; 2
+	const NEWGAMEOPT_KANTO_CHALLENGE ; 0
+	const NEWGAMEOPT_PAGE7_CONTINUE  ; 1
+DEF NUM_NEWGAMEOPTIONS_PAGE7 EQU const_value ; 2
 
 DEF NUM_NEWGAMEOPTIONS EQU NUM_NEWGAMEOPTIONS_PAGE1 ; For compatibility
 
@@ -72,6 +78,8 @@ DEF RARE_CANDY_CHEAP_PRICE   EQU 500
 _NewGameOptions:
 	; Initialize Crystal data (including all new game options to defaults)
 	call InitCrystalData
+	xor a
+	ld [wLevelMoveRandMode], a
 	
 	; Set up the screen
 	call InitGenderScreen
@@ -175,7 +183,7 @@ _NewGameOptions:
 .handle_start
 	; START advances to next page or starts game
 	ld a, [wNewGameOptionsPage]
-	cp 5
+	cp 6
 	jr z, .ExitOptions
 	inc a
 	ld [wNewGameOptionsPage], a
@@ -193,7 +201,7 @@ _NewGameOptions:
 .handle_continue_button
 	; Continue button pressed
 	ld a, [wNewGameOptionsPage]
-	cp 5
+	cp 6
 	jr z, .ExitOptions
 	inc a
 	ld [wNewGameOptionsPage], a
@@ -230,6 +238,7 @@ _NewGameOptions:
 	dw StringNewGameOptionsPage4
 	dw StringNewGameOptionsPage5
 	dw StringNewGameOptionsPage6
+	dw StringNewGameOptionsPage7
 
 .PageOptionCounts:
 ; omits the Continue button
@@ -239,9 +248,10 @@ _NewGameOptions:
 	db NUM_NEWGAMEOPTIONS_PAGE4 - 1
 	db NUM_NEWGAMEOPTIONS_PAGE5 - 1
 	db NUM_NEWGAMEOPTIONS_PAGE6 - 1
+	db NUM_NEWGAMEOPTIONS_PAGE7 - 1
 
 StringNewGameOptionsPage1:
-	db "RANDOMIZERS   1/6<LF>"
+	db "RANDOMIZERS   1/7<LF>"
 	db "WILD #MON<LF>"
 	db "     :<LF>"
 	db "STARTERS<LF>"
@@ -257,7 +267,7 @@ StringNewGameOptionsPage1:
 	db "CONTINUE@"
 
 StringNewGameOptionsPage2:
-	db "RANDOMIZERS   2/6<LF>"
+	db "RANDOMIZERS   2/7<LF>"
 	db "GIFT #MON<LF>"
 	db "     :<LF>"
 	db "TYPES<LF>"
@@ -273,7 +283,13 @@ StringNewGameOptionsPage2:
 	db "CONTINUE@"
 
 StringNewGameOptionsPage3:
-	db "MODERNIZATION 3/6<LF>"
+	db "RANDOMIZERS   3/7<LF>"
+	db "LEVEL-UP MOVES<LF>"
+	db "     :<LF>"
+	db "CONTINUE@"
+
+StringNewGameOptionsPage4:
+	db "MODERNIZATION 4/7<LF>"
 	db "TM MODE<LF>"
 	db "     :<LF>"
 	db "EXP MULTIPLIER<LF>"
@@ -288,8 +304,8 @@ StringNewGameOptionsPage3:
 	db "     :<LF>"
 	db "CONTINUE@"
 
-StringNewGameOptionsPage4:
-	db "MODERNIZATION 4/6<LF>"
+StringNewGameOptionsPage5:
+	db "MODERNIZATION 5/7<LF>"
 	db "TM VENDOR<LF>"
 	db "     :<LF>"
 	db "MORE HLD ITMS<LF>"
@@ -300,8 +316,8 @@ StringNewGameOptionsPage4:
 	db "     :<LF>"
 	db "CONTINUE@"
 
-StringNewGameOptionsPage5:
-	db "CHALLENGE     5/6<LF>"
+StringNewGameOptionsPage6:
+	db "CHALLENGE     6/7<LF>"
 	db "PERMADEATH<LF>"
 	db "     :<LF>"
 	db "RESET ON WIPE<LF>"
@@ -316,8 +332,8 @@ StringNewGameOptionsPage5:
 	db "     :<LF>"
 	db "CONTINUE@"
 
-StringNewGameOptionsPage6:
-	db "CHALLENGE     6/6<LF>"
+StringNewGameOptionsPage7:
+	db "MORE OPTIONS  7/7<LF>"
 	db "KANTO LV/BADGE<LF>"
 	db "     :<LF>"
 	db "CONTINUE@"
@@ -349,6 +365,7 @@ GetNewGameOptionPointer:
 	dw .PointersPage4
 	dw .PointersPage5
 	dw .PointersPage6
+	dw .PointersPage7
 
 .PointersPage1:
 ; entries correspond to NEWGAMEOPT_* constants (Page 1 - Core Randomizers)
@@ -371,7 +388,12 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_Continue
 
 .PointersPage3:
-; entries correspond to NEWGAMEOPT_* constants (Page 3 - Modernization)
+; entries correspond to NEWGAMEOPT_* constants (Page 3 - More Randomizers)
+	dw NewGameOptions_LevelMoveRandomization
+	dw NewGameOptions_Continue
+
+.PointersPage4:
+; entries correspond to NEWGAMEOPT_* constants (Page 4 - Modernization)
 	dw NewGameOptions_TMMode
 	dw NewGameOptions_ExpMultiplier
 	dw NewGameOptions_MoneyMultiplier
@@ -380,16 +402,16 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_WildItemDrop
 	dw NewGameOptions_Continue
 
-.PointersPage4:
-; entries correspond to NEWGAMEOPT_* constants (Page 4 - Modernization continued)
+.PointersPage5:
+; entries correspond to NEWGAMEOPT_* constants (Page 5 - Modernization continued)
 	dw NewGameOptions_TMVendor
 	dw NewGameOptions_WildHeldItemMod
 	dw NewGameOptions_HeldItemRate
 	dw NewGameOptions_EnemyDamageMultiplier
 	dw NewGameOptions_Continue
 
-.PointersPage5:
-; entries correspond to NEWGAMEOPT_* constants (Page 5 - Nuzlocke/Challenge)
+.PointersPage6:
+; entries correspond to NEWGAMEOPT_* constants (Page 6 - Nuzlocke/Challenge)
 	dw NewGameOptions_Permadeath
 	dw NewGameOptions_ResetOnWipe
 	dw NewGameOptions_PartyLimit
@@ -398,8 +420,8 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_OWMoveRequired
 	dw NewGameOptions_Continue
 
-.PointersPage6:
-; entries correspond to NEWGAMEOPT_* constants (Page 6 - Kanto Challenge)
+.PointersPage7:
+; entries correspond to NEWGAMEOPT_* constants (Page 7 - Additional options)
 	dw NewGameOptions_KantoChallenge
 	dw NewGameOptions_Continue
 NewGameOptions_BerryRandomization:
@@ -1347,6 +1369,11 @@ NewGameOptions_KantoChallenge:
 	and a
 	ret
 
+NewGameOptions_LevelMoveRandomization:
+	farcall LevelMoveRandOptionHandler
+	and a
+	ret
+
 NewGameOptions_Continue:
 	ldh a, [hJoyPressed]
 	and PAD_A
@@ -1454,3 +1481,4 @@ ContinueTable:
 	db NEWGAMEOPT_PAGE4_CONTINUE  ; page 3
 	db NEWGAMEOPT_PAGE5_CONTINUE  ; page 4
 	db NEWGAMEOPT_PAGE6_CONTINUE  ; page 5
+	db NEWGAMEOPT_PAGE7_CONTINUE  ; page 6

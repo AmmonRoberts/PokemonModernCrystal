@@ -440,6 +440,8 @@ LearnLevelMoves:
 	jr nz, .find_move
 
 	push hl
+.roll_move
+	call RandomizeLevelMove
 	ld d, a
 	ld hl, wPartyMon1Moves
 	ld a, [wCurPartyMon]
@@ -455,7 +457,9 @@ LearnLevelMoves:
 	jr nz, .check_move
 	jr .learn
 .has_move
-
+	ld a, [wLevelMoveRandMode]
+	and a
+	jr nz, .roll_move
 	pop hl
 	jr .find_move
 
@@ -517,13 +521,17 @@ FillMoves:
 	jr nc, .GetMove
 
 .CheckMove:
+	ld a, [hl]
+	call RandomizeLevelMove
+	push af
+	ld b, a
 	push de
 	ld c, NUM_MOVES
 .CheckRepeat:
 	ld a, [de]
 	inc de
-	cp [hl]
-	jr z, .NextMove
+	cp b
+	jr z, .RepeatMove
 	dec c
 	jr nz, .CheckRepeat
 	pop de
@@ -557,13 +565,15 @@ FillMoves:
 	pop hl
 
 .LearnMove:
-	ld a, [hl]
+	pop bc
+	pop af
+	push bc
 	ld [de], a
 	ld a, [wEvolutionOldSpecies]
 	and a
 	jr z, .NextMove
 	push hl
-	ld a, [hl]
+	ld a, [de]
 	ld hl, MON_PP - MON_MOVES
 	add hl, de
 	push hl
@@ -578,10 +588,38 @@ FillMoves:
 	pop hl
 	jr .NextMove
 
+.RepeatMove:
+	pop de
+	pop af
+	ld a, [wLevelMoveRandMode]
+	and a
+	jr nz, .CheckMove
+	jr .GetMove
+
 .done
 	pop bc
 	pop de
 	pop hl
+	ret
+
+RandomizeLevelMove:
+; Input: a = original move. Preserves bc, de and hl.
+	push af
+	ld a, [wLevelMoveRandMode]
+	and a
+	jr nz, .random
+	pop af
+	ret
+.random
+	pop af
+.loop
+	call Random
+	and a
+	jr z, .loop
+	cp NUM_ATTACKS + 1
+	jr nc, .loop
+	cp STRUGGLE
+	jr z, .loop
 	ret
 
 ShiftMoves:
