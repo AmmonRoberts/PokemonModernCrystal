@@ -2,7 +2,7 @@ name: Build Modern Crystal
 
 on:
   push:
-    branches: [master]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 

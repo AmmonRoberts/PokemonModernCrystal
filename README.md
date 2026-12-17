@@ -66,8 +66,9 @@ To set up the repository and build the ROM, see [INSTALL.md](INSTALL.md).
 
 ## Automated builds
 
-[GitHub Actions][ci] builds Modern Crystal on Linux for pushes to
-`master` and pull requests. You can also run **Build Modern Crystal** manually
+[GitHub Actions][ci] builds Modern Crystal on Linux when commits are pushed to
+any branch and for pull requests. A push to a branch with an open pull request
+can trigger both checks. You can also run **Build Modern Crystal** manually
 from the Actions tab with **Run workflow** once this workflow is on `master`.
 The job installs RGBDS 1.0.1, runs
 `make moderncrystal`, and checks that the build did not change tracked files.
