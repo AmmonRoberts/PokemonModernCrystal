@@ -70,10 +70,21 @@ To set up the repository and build the ROM, see [INSTALL.md](INSTALL.md).
 any branch and for pull requests. A push to a branch with an open pull request
 can trigger both checks. You can also run **Build Modern Crystal** manually
 from the Actions tab with **Run workflow** once this workflow is on `master`.
-The job installs RGBDS 1.0.1, runs
-`make moderncrystal`, and checks that the build did not change tracked files.
-Select a run and then a job to view its logs. These checks do not test gameplay
-or publish a ROM; they require no repository secrets.
+The job builds the ROM, runs headless emulator tests, and checks that the build
+did not change tracked files. Select a run and then a job to view its logs.
+These checks do not publish a ROM or require repository secrets.
+
+To run the tests locally with Python 3.10 and RGBDS 1.0.1:
+
+```bash
+python3 -m pip install -r tests/requirements.txt
+make moderncrystal
+python3 -m unittest discover -s tests -v
+```
+
+Tests use an in-memory ROM and save data; they do not touch your game saves.
+They cover selected routines, save/load behavior, and new-game menu input, not
+the entire game.
 
 ## Upstream resources
 - [**FAQ**](FAQ.md) (inherited from pokecrystal)
