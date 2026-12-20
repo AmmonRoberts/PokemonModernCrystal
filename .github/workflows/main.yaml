@@ -1,0 +1,65 @@
+name: Build Modern Crystal
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  rgbds_version: v1.0.1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Modern Crystal
+        uses: actions/checkout@v6
+
+      - name: Checkout RGBDS
+        uses: actions/checkout@v6
+        with:
+          path: rgbds
+          ref: ${{ env.rgbds_version }}
+          repository: gbdev/rgbds
+
+      - name: Install RGBDS dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -yq bison libpng-dev pkg-config
+
+      - name: Build and install RGBDS
+        working-directory: rgbds
+        run: |
+          make -j2
+          sudo make install
+
+      - name: Build Modern Crystal
+        run: make -j2 moderncrystal
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+
+      - name: Install test dependencies
+        run: python -m pip install -r tests/requirements.txt
+
+      - name: Run emulator tests
+        id: emulator_tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Upload failure screenshots
+        if: ${{ failure() && steps.emulator_tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-failure-screenshots
+          path: test-results/screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Check tracked files are unchanged
+        run: .github/checkdiff.sh

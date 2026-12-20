@@ -64,15 +64,37 @@ The following features are planned for future releases:
 
 To set up the repository and build the ROM, see [INSTALL.md](INSTALL.md).
 
+## Automated builds
 
-## See also
-- [**FAQ**](FAQ.md)
-- [**Documentation**][docs]
-- [**Wiki**][wiki] (includes [tutorials][tutorials])
-- [**Symbols**][symbols]
-- [**Tools**][tools]
+[GitHub Actions][ci] builds Modern Crystal on Linux when commits are pushed to
+any branch and for pull requests. A push to a branch with an open pull request
+can trigger both checks. You can also run **Build Modern Crystal** manually
+from the Actions tab with **Run workflow** once this workflow is on `master`.
+The job builds the ROM, runs headless emulator tests, and checks that the build
+did not change tracked files. Select a run and then a job to view its logs.
+These checks do not publish a ROM or require repository secrets.
 
-You can find us on [Discord (pret, #pokecrystal)](https://discord.gg/d5dubZ3).
+To run the tests locally with Python 3.10 and RGBDS 1.0.1:
+
+```bash
+python3 -m pip install -r tests/requirements.txt
+make moderncrystal
+python3 -m unittest discover -s tests -v
+```
+
+Tests use an in-memory ROM and save data; they do not touch your game saves.
+They cover selected routines, save/load behavior, and new-game menu input, not
+the entire game. Gameplay test failures save screenshots in
+`test-results/screenshots/`; GitHub Actions uploads them as an artifact.
+
+## Upstream resources
+- [**FAQ**](FAQ.md) (inherited from pokecrystal)
+- [**pokecrystal documentation**][docs]
+- [**pokecrystal wiki**][wiki] (includes [tutorials][tutorials])
+- [**pokecrystal symbols**][symbols]
+- [**GB assembly tools**][tools]
+
+The upstream pret community is on [Discord (#pokecrystal)](https://discord.gg/d5dubZ3).
 
 For other pret projects, see [pret.github.io](https://pret.github.io/).
 
@@ -81,5 +103,4 @@ For other pret projects, see [pret.github.io](https://pret.github.io/).
 [tutorials]: https://github.com/pret/pokecrystal/wiki/Tutorials
 [symbols]: https://github.com/pret/pokecrystal/tree/symbols
 [tools]: https://github.com/pret/gb-asm-tools
-[ci]: https://github.com/pret/pokecrystal/actions
-[ci-badge]: https://github.com/pret/pokecrystal/actions/workflows/main.yml/badge.svg
+[ci]: https://github.com/AmmonRoberts/PokemonModernCrystal/actions

@@ -3,8 +3,7 @@
 
 ## Questions
 
-- [What is pokecrystal11.gbc?](#what-is-pokecrystal11gbc)
-- [What is pokecrystal_au.gbc?](#what-is-pokecrystal_augbc)
+- [What is moderncrystal.gbc?](#what-is-moderncrystalgbc)
 - [I can't build the ROM, `make` just prints an error!](#i-cant-build-the-rom-make-just-prints-an-error)
   - [`gcc`: command not found](#gcc-command-not-found)
   - ["ERROR: `UNION` already defined"](#error-union-already-defined)
@@ -21,9 +20,9 @@
 - [I need more help!](#i-need-more-help)
 
 
-## What is pokecrystal11.gbc?
+## What is moderncrystal.gbc?
 
-Version 1.1 of Pokémon Crystal, which fixed some issues with the initial international release. `make crystal11` defines `_CRYSTAL11` so the assembly builds the changed version.
+It is the Modern Crystal ROM built by `make moderncrystal`. The project is based on the version 1.1 Crystal disassembly but includes Modern Crystal's changes.
 
 ## I can't build the ROM, `make` just prints an error!
 
@@ -53,7 +52,7 @@ If you are using 64-bit Windows, download [**64-bit Cygwin**][cygwin] and [**64-
 
 If you have not changed any of the asm, make sure you have the latest version of pokecrystal and the correct version of rgbds (see [INSTALL.md](INSTALL.md)).
 
-If you added or changed any code, it has to fit in the **memory banks**. The 2MB ROM is divided into 128 banks of 4KB ($4000 bytes) each, numbered $00 to $7F. The linkerscript [layout.link](layout.link) lists which `SECTION`s go in which banks. Try moving some code into a new section.
+If you added or changed any code, it has to fit in the **memory banks**. ROM banks are 16KB ($4000 bytes) each. The linkerscript [layout.link](layout.link) lists which `SECTION`s go in which banks. Try moving some code into a new section.
 
 ### "Invalid file or object file version"
 

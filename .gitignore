@@ -30,6 +30,9 @@ gfx/pokemon/*/frames.asm
 *.pyc
 *$py.class
 
+# test failure screenshots
+/test-results/
+
 # save game files
 *.sgm
 *.sav
