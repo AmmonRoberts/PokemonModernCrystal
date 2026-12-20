@@ -84,7 +84,8 @@ python3 -m unittest discover -s tests -v
 
 Tests use an in-memory ROM and save data; they do not touch your game saves.
 They cover selected routines, save/load behavior, and new-game menu input, not
-the entire game.
+the entire game. Gameplay test failures save screenshots in
+`test-results/screenshots/`; GitHub Actions uploads them as an artifact.
 
 ## Upstream resources
 - [**FAQ**](FAQ.md) (inherited from pokecrystal)
