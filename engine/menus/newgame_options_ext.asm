@@ -2,6 +2,48 @@
 ; Resides in "Crystal Features 1 Ext" (bank $21) because "Crystal Features 1"
 ; (bank $12) is full.  All routines here are called via farcall from CF1.
 
+TMVendorOptionHandler::
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	jr z, .Display
+	ld hl, wModFlags
+	ld a, [hl]
+	xor 1 << MODFLAG_TM_VENDOR_F
+	ld [hl], a
+.Display
+	ld a, [wModFlags]
+	bit MODFLAG_TM_VENDOR_F, a
+	ld de, .Disabled
+	jr z, .Place
+	ld de, .Enabled
+.Place
+	hlcoord 8, 4
+	call PlaceString
+	ret
+.Disabled: db "DISABLED@"
+.Enabled:  db "ENABLED @"
+
+PhoneCallsOptionHandler::
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	jr z, .Display
+	ld hl, wOptions2
+	ld a, [hl]
+	xor 1 << PHONE_QUIET
+	ld [hl], a
+.Display
+	ld a, [wOptions2]
+	bit PHONE_QUIET, a
+	ld de, .All
+	jr z, .Place
+	ld de, .Events
+.Place
+	hlcoord 8, 12
+	call PlaceString
+	ret
+.All:    db "ALL   @"
+.Events: db "EVENTS@"
+
 WildItemDropOptionHandler::
 ; Toggles wModFlags MODFLAG_WILD_ITEM_DROP_F.
 	ldh a, [hJoyPressed]

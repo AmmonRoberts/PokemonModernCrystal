@@ -327,24 +327,26 @@ Script_farjumptext:
 	jp ScriptJump
 
 Script_writetext:
+	farcall SkipQuietPhoneText
+	ret c
 	call GetScriptByte
 	ld l, a
 	call GetScriptByte
 	ld h, a
 	ld a, [wScriptBank]
 	ld b, a
-	call MapTextbox
-	ret
+	jp MapTextbox
 
 Script_farwritetext:
+	farcall SkipQuietPhoneText
+	ret c
 	call GetScriptByte
 	ld b, a
 	call GetScriptByte
 	ld l, a
 	call GetScriptByte
 	ld h, a
-	call MapTextbox
-	ret
+	jp MapTextbox
 
 Script_repeattext:
 	call GetScriptByte

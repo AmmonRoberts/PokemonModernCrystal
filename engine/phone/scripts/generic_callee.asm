@@ -548,7 +548,12 @@ PhoneScript_AnswerPhone_Female_Nite:
 	promptbutton
 	end
 
+PhoneScript_SkipGreeting:
+	end
+
 PhoneScript_GreetPhone_Male:
+	callasm CheckQuietPhoneCall
+	iftrue PhoneScript_SkipGreeting
 	checktime DAY
 	iftrue PhoneScript_GreetPhone_Male_Day
 	checktime NITE
@@ -922,6 +927,8 @@ PhoneScript_GreetPhone_Male_Nite:
 	end
 
 PhoneScript_GreetPhone_Female:
+	callasm CheckQuietPhoneCall
+	iftrue PhoneScript_SkipGreeting
 	checktime DAY
 	iftrue PhoneScript_GreetPhone_Female_Day
 	checktime NITE

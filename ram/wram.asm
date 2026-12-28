@@ -1817,7 +1817,8 @@ wGBPrinterBrightness::
 ;   darkest:  $7F
 	db
 wOptions2::
-; bit 1: menu account off/on
+; bit 0: menu account off/on
+; bit 1: suppress contact calls other than rematches, swarms, and gifts
 	db
 wNuzlockeMode:: db
 ; Nuzlocke first encounter mode. 0 = DISABLED, 1 = FORGIVING, 2 = STRICT.
@@ -1852,6 +1853,9 @@ wTMLearnRandMode:: db
 
 wLevelMoveRandMode:: db
 ; 0 = standard level-up moves, 1 = randomly rolled moves.
+
+wAvailableCallers:: ds CONTACT_LIST_SIZE
+wQuietPhoneCall:: db
 
 
 SECTION "WRAM 1", WRAMX
@@ -2255,7 +2259,7 @@ NEXTU
 wCheckedTime:: db
 wPhoneListIndex:: db
 wNumAvailableCallers:: db
-wAvailableCallers:: ds CONTACT_LIST_SIZE
+	ds OLD_CONTACT_LIST_SIZE
 
 NEXTU
 ; phone caller contact
@@ -3356,7 +3360,8 @@ wPlayerMonSelection:: ds 3
 wdc5f:: db
 wdc60:: db
 
-	ds 18
+wPhoneListFormat:: ds 4
+	ds 14
 
 wStepCount:: db
 wPoisonStepCount:: db
@@ -3369,8 +3374,6 @@ wSafariBallsRemaining:: db
 wSafariTimeRemaining:: dw
 
 wPhoneList:: ds CONTACT_LIST_SIZE + 1
-
-	ds 22
 
 wLuckyNumberShowFlag:: db
 	ds 1

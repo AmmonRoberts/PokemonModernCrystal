@@ -893,8 +893,12 @@ RandomUnseenWildMon:
 	ld a, c
 	ld [wNamedObjectIndex], a
 	call GetPokemonName
+	ld a, [wQuietPhoneCall]
+	cp 1
+	jr z, .skip_text
 	ld hl, .JustSawSomeRareMonText
 	call PrintText
+.skip_text
 	xor a
 	ld [wScriptVar], a
 	ret

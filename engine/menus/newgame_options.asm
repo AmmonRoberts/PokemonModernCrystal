@@ -44,8 +44,9 @@ DEF NUM_NEWGAMEOPTIONS_PAGE4 EQU const_value ; 7
 	const NEWGAMEOPT_WILD_HELD_ITEM_MOD  ; 1
 	const NEWGAMEOPT_HELD_ITEM_RATE      ; 2
 	const NEWGAMEOPT_ENEMY_DAMAGE_MULT   ; 3
-	const NEWGAMEOPT_PAGE5_CONTINUE      ; 4
-DEF NUM_NEWGAMEOPTIONS_PAGE5 EQU const_value ; 5
+	const NEWGAMEOPT_PHONE_CALLS         ; 4
+	const NEWGAMEOPT_PAGE5_CONTINUE      ; 5
+DEF NUM_NEWGAMEOPTIONS_PAGE5 EQU const_value ; 6
 
 ; Page 6: Nuzlocke/Challenge options
 	const_def
@@ -78,6 +79,10 @@ DEF RARE_CANDY_CHEAP_PRICE   EQU 500
 _NewGameOptions:
 	; Initialize Crystal data (including all new game options to defaults)
 	call InitCrystalData
+	ld a, [wOptions2]
+	push af
+	res PHONE_QUIET, a
+	ld [wOptions2], a
 	xor a
 	ld [wLevelMoveRandMode], a
 	
@@ -127,6 +132,7 @@ _NewGameOptions:
 	push bc
 	xor a
 	ldh [hJoyLast], a
+	ldh [hJoyPressed], a
 	call GetNewGameOptionPointer
 	pop bc
 	ld hl, wJumptableIndex
@@ -219,6 +225,7 @@ _NewGameOptions:
 	call WaitSFX
 	pop af
 	ldh [hInMenu], a
+	pop af
 	and a ; clear carry, continue with new game
 	ret
 
@@ -228,6 +235,8 @@ _NewGameOptions:
 	call WaitSFX
 	pop af
 	ldh [hInMenu], a
+	pop af
+	ld [wOptions2], a
 	scf ; set carry, cancel new game
 	ret
 
@@ -313,6 +322,8 @@ StringNewGameOptionsPage5:
 	db "HLD ITM RATE<LF>"
 	db "     :<LF>"
 	db "ENEMY DMG<LF>"
+	db "     :<LF>"
+	db "PHONE CALLS<LF>"
 	db "     :<LF>"
 	db "CONTINUE@"
 
@@ -408,6 +419,7 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_WildHeldItemMod
 	dw NewGameOptions_HeldItemRate
 	dw NewGameOptions_EnemyDamageMultiplier
+	dw NewGameOptions_PhoneCalls
 	dw NewGameOptions_Continue
 
 .PointersPage6:
@@ -1236,32 +1248,14 @@ NewGameOptions_EnemyDamageMultiplier:
 	ret
 
 NewGameOptions_TMVendor:
-; Toggles whether the TM vendor NPC appears in Blackthorn Mart (DISABLED / ENABLED).
-	ldh a, [hJoyPressed]
-	bit B_PAD_LEFT, a
-	jr nz, .Toggle
-	bit B_PAD_RIGHT, a
-	jr z, .NonePressed
-.Toggle:
-	ld hl, wModFlags
-	ld a, [hl]
-	xor 1 << MODFLAG_TM_VENDOR_F
-	ld [hl], a
-.NonePressed:
-	ld a, [wModFlags]
-	bit MODFLAG_TM_VENDOR_F, a
-	jr nz, .Enabled
-	ld de, .Disabled
-	jr .Display
-.Enabled:
-	ld de, .Enabled_str
-.Display:
-	hlcoord 8, 4
-	call PlaceString
+	farcall TMVendorOptionHandler
 	and a
 	ret
-.Disabled:    db "DISABLED@"
-.Enabled_str: db "ENABLED @"
+
+NewGameOptions_PhoneCalls:
+	farcall PhoneCallsOptionHandler
+	and a
+	ret
 
 NewGameOptions_HMRequired:
 ; Cycles HM_MODE_REQUIRED -> HM_MODE_LEARNABLE -> HM_MODE_FREE -> HM_MODE_REQUIRED.
