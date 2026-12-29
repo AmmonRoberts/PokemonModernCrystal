@@ -523,10 +523,12 @@ Phone_WhoLostAMon_Female:
 	end
 
 PhoneScript_WantsToBattle_Male:
+	callasm QuietPhoneNotify
 	farscall PhoneScript_RematchText_Male
 	farsjump PhoneScript_HangUpText_Male
 
 PhoneScript_WantsToBattle_Female:
+	callasm QuietPhoneNotify
 	farscall PhoneScript_RematchText_Female
 	farsjump PhoneScript_HangUpText_Female
 
@@ -880,21 +882,25 @@ GinaRocketRumorScript:
 	sjump PhoneScript_HangUpText_Female
 
 ArnieSwarmScript:
+	callasm QuietPhoneNotify
 	farwritetext ArnieSwarmText
 	promptbutton
 	sjump PhoneScript_HangUpText_Male
 
 RalphItemScript:
+	callasm QuietPhoneNotify
 	farwritetext RalphItemText
 	promptbutton
 	sjump PhoneScript_HangUpText_Male
 
 AnthonySwarmScript:
+	callasm QuietPhoneNotify
 	farwritetext AnthonySwarmText
 	promptbutton
 	sjump PhoneScript_HangUpText_Male
 
 PhoneScript_FoundItem_Male:
+	callasm QuietPhoneNotify
 	readvar VAR_CALLERID
 	ifequal PHONE_BIRDKEEPER_JOSE, .Jose
 	ifequal PHONE_BUG_CATCHER_WADE, .Wade
@@ -928,6 +934,7 @@ PhoneScript_FoundItem_Male:
 	end
 
 PhoneScript_FoundItem_Female:
+	callasm QuietPhoneNotify
 	readvar VAR_CALLERID
 	ifequal PHONE_POKEFAN_BEVERLY, .Beverly
 	ifequal PHONE_PICNICKER_GINA, .Gina

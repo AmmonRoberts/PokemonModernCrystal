@@ -26,6 +26,9 @@ CheckCellNum::
 	jp _CheckCellNum ; useless
 
 _CheckCellNum:
+	push bc
+	farcall EnsurePhoneListFormat
+	pop bc
 	ld hl, wPhoneList
 	ld b, CONTACT_LIST_SIZE
 .loop
@@ -133,8 +136,18 @@ CheckPhoneCall::
 
 	ld e, a
 	call LoadCallerScript
+	ld a, [wOptions2]
+	bit PHONE_QUIET, a
+	jr z, .normal_call
+	ld a, 1
+	ld [wQuietPhoneCall], a
+	ld a, BANK(Script_QuietPhoneCall)
+	ld hl, Script_QuietPhoneCall
+	jr .start_call
+.normal_call
 	ld a, BANK(Script_ReceivePhoneCall)
 	ld hl, Script_ReceivePhoneCall
+.start_call
 	call CallScript
 	scf
 	ret
@@ -169,15 +182,8 @@ ChooseRandomCaller:
 	and a
 	jr z, .NothingToSample
 
-; Store the number of available callers in c.
-	ld c, a
-; Sample a random number between 0 and 31.
-	call Random
-	ldh a, [hRandomAdd]
-	swap a
-	and $1f
-; Compute that number modulo the number of available callers.
-	call SimpleDivide
+; Choose an unbiased index among the available callers.
+	call RandomRange
 ; Return the caller ID you just sampled.
 	ld c, a
 	ld b, 0
@@ -196,8 +202,10 @@ GetAvailableCallers:
 	ld a, c
 	ld [wCheckedTime], a
 	ld hl, wNumAvailableCallers
-	ld bc, CONTACT_LIST_SIZE + 1
 	xor a
+	ld [hl], a
+	ld hl, wAvailableCallers
+	ld bc, CONTACT_LIST_SIZE
 	call ByteFill
 	ld de, wPhoneList
 	ld a, CONTACT_LIST_SIZE
@@ -448,7 +456,7 @@ Script_SpecialElmCall: ; unreferenced
 	ld e, PHONE_ELM
 	jp LoadCallerScript
 
-RingTwice_StartCall:
+RingTwice_StartCall::
 	call .Ring
 	call .Ring
 	farcall StubbedTrainerRankings_PhoneCalls

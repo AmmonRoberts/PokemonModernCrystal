@@ -342,6 +342,10 @@ INCLUDE "engine/pokegear/pokegear.asm"
 INCLUDE "engine/events/fish.asm"
 INCLUDE "engine/games/slot_machine.asm"
 
+SECTION "Phone Extras", ROMX
+
+INCLUDE "engine/phone/phone_extras.asm"
+
 
 SECTION "Phone Scripts 1", ROMX
 

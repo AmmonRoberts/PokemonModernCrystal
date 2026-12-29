@@ -7,6 +7,7 @@
 	const DEBUGROOMMENU_PAGE_5 ; 4
 	const DEBUGROOMMENU_PAGE_6 ; 5
 	const DEBUGROOMMENU_PAGE_7 ; 6
+	const DEBUGROOMMENU_PAGE_8 ; 7
 DEF DEBUGROOMMENU_NUM_PAGES EQU const_value
 
 	; _DebugRoom.Strings and _DebugRoom.Jumptable indexes
@@ -62,6 +63,7 @@ DEF DEBUGROOMMENU_NUM_PAGES EQU const_value
 	const DEBUGROOMMENUITEM_KANTO_CHALLENGE     ; 30
 	const DEBUGROOMMENUITEM_TM_LEARN_RANDO      ; 31
 	const DEBUGROOMMENUITEM_LEVEL_MOVE_RANDO    ; 32
+	const DEBUGROOMMENUITEM_PHONE_CALLS         ; 33
 
 _DebugRoom::
 	ldh a, [hJoyDown]
@@ -89,7 +91,7 @@ _DebugRoom::
 	call DebugRoom_PrintWindowStackBottomTop
 	ldh a, [hDebugRoomMenuPage]
 	cp DEBUGROOMMENU_PAGE_1
-	jr z, .page1_status
+	jp z, .page1_status
 	cp DEBUGROOMMENU_PAGE_3
 	jr z, .page3_status
 	cp DEBUGROOMMENU_PAGE_4
@@ -99,7 +101,11 @@ _DebugRoom::
 	cp DEBUGROOMMENU_PAGE_6
 	jr z, .page6_status
 	cp DEBUGROOMMENU_PAGE_7
+	jr z, .page7_status
+	cp DEBUGROOMMENU_PAGE_8
 	jr nz, .status_done
+	call DebugRoom_PrintPhoneCalls
+	jr .status_done
 .page7_status
 	call DebugRoom_PrintHeldItemRate
 	call DebugRoom_PrintStaticRando
@@ -270,6 +276,7 @@ _DebugRoom::
 	db "KANTO LV/BDG@"
 	db "TM LEARN RAND@"
 	db "LV MOVE RAND@"
+	db "PHONE CALLS@"
 .Jumptable:
 ; entries correspond to DEBUGROOMMENUITEM_* constants
 	dw DebugRoomMenu_SpClear
@@ -323,6 +330,7 @@ _DebugRoom::
 	dw DebugRoomMenu_KantoChallenge
 	dw DebugRoomMenu_TMLearnRando
 	dw DebugRoomMenu_LevelMoveRando
+	dw DebugRoomMenu_PhoneCalls
 
 .MenuItems:
 ; entries correspond to DEBUGROOMMENU_* constants
@@ -408,6 +416,12 @@ _DebugRoom::
 	db DEBUGROOMMENUITEM_KANTO_CHALLENGE
 	db DEBUGROOMMENUITEM_TM_LEARN_RANDO
 	db DEBUGROOMMENUITEM_LEVEL_MOVE_RANDO
+	db DEBUGROOMMENUITEM_NEXT
+	db -1
+
+	; DEBUGROOMMENU_PAGE_8
+	db 2
+	db DEBUGROOMMENUITEM_PHONE_CALLS
 	db DEBUGROOMMENUITEM_NEXT
 	db -1
 
@@ -1853,6 +1867,30 @@ DebugRoomMenu_TelDebug:
 	ld [sDebugTimeCyclesSinceLastCall], a
 	call CloseSRAM
 	ret
+
+DebugRoomMenu_PhoneCalls:
+	ld hl, wOptions2
+	ld a, [hl]
+	xor 1 << PHONE_QUIET
+	ld [hl], a
+	ret
+
+DebugRoom_PrintPhoneCalls:
+	hlcoord 16, 0
+	ld de, .Label
+	call PlaceString
+	ld a, [wOptions2]
+	bit PHONE_QUIET, a
+	hlcoord 16, 1
+	ld de, .All
+	jr z, .Print
+	ld de, .Events
+.Print
+	call PlaceString
+	ret
+.Label:  db "PHN:@"
+.All:    db " ALL@"
+.Events: db "EVNT@"
 
 DebugRoom_PrintTelDebug:
 	hlcoord 16, 16

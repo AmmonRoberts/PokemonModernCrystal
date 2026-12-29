@@ -29,10 +29,16 @@ When starting a new game, you can configure options across multiple pages:
 - **Poison Survival** - Standard (can faint) or Safe (stops at 1 HP with "poison faded" message)
 - **RARE CANDY in Shops** - Disabled, or available at free, cheap, or expensive price
 - **Experience Multiplier** - Adjust XP gain (0.5×, 1×, 1.5×, 2×)
+- **Phone Calls** - Choose ALL calls or EVENTS only; can also be changed on
+  page 8 of the debug menu (ALL/EVNT) and saved with the game.
 - **Permadeath** - Fainted Pokémon are permanently lost
 - **Reset on Party Wipe** - Return to last save when all Pokémon faint
 
 ### Quality of Life Improvements
+- **Phone options** - Save up to 32 contacts, with eligible callers selected
+  evenly. Set PHONE CALLS to EVENTS to silence ordinary contact calls while
+  keeping rematch, swarm, gift, and story calls. EVENTS does not change caller
+  eligibility or event rolls; sales can still occur without a notification.
 - **Always walk at bike speed** - No need to constantly use the bike in towns
 - **Shorter Nurse Joy interactions** - Faster Pokémon Center healing
 - **Smarter Mom dialogue** - No more phone tutorials if you say you know how to use it

@@ -95,8 +95,8 @@ class Game:
         self.memory[0xFF70] = 1
         self.memory[0x2000] = bank
         self.write("hROMBank", bytes([bank]))
-        self.registers.SP = 0xCFF0
-        self.memory[0xCFF0:0xCFF2] = [0xF0, 0x3F]
+        self.registers.SP = 0xC0E0
+        self.memory[0xC0E0:0xC0E2] = [0xF0, 0x3F]
         self.registers.PC = address
         self.returned.clear()
         self.wait(lambda: self.returned, 20, f"{name} to return")
@@ -179,7 +179,327 @@ class SaveLoadTests(unittest.TestCase):
         self.assertEqual(game.read("wTypeMatchupTable", CHART_SIZE), expected)
 
 
+class PhoneTests(unittest.TestCase):
+    def setUp(self):
+        self.game = Game()
+        self.addCleanup(self.game.close)
+        self.game.prepare_routine_calls()
+
+    def test_old_phone_list_is_migrated_and_new_contacts_survive_both_saves(self):
+        game = self.game
+        original = bytes(range(1, 11))
+        game.write("wLuckyNumberShowFlag", b"\x5a")
+        for save, load in (("SavePlayerData", "LoadPlayerData"),
+                           ("SaveBackupPlayerData", "LoadBackupPlayerData")):
+            with self.subTest(load=load):
+                game.write("wPhoneListFormat", bytes(4))
+                game.write("wPhoneList", original + bytes([0xCC] * 21) + b"PL")
+                game.call(save)
+                game.call(load)
+                self.assertEqual(game.read("wPhoneList", 33), original + bytes(23))
+                self.assertEqual(game.read("wLuckyNumberShowFlag"), b"\x5a")
+                game.write("wPhoneList", bytes(range(1, 33)) + b"\x00")
+                game.call("EnsurePhoneListFormat")
+                self.assertEqual(game.read("wPhoneList", 33), bytes(range(1, 33)) + b"\x00")
+                game.call(save)
+                game.write("wPhoneList", bytes(33))
+                game.call(load)
+                self.assertEqual(game.read("wPhoneList", 33), bytes(range(1, 33)) + b"\x00")
+                self.assertEqual(game.read("wLuckyNumberShowFlag"), b"\x5a")
+
+    def test_add_and_delete_contacts_at_expanded_capacity(self):
+        game = self.game
+        game.write("wPhoneList", bytes(33))
+        contacts = [1, 3, 4, 5, 6, 7] + list(range(11, 25)) + list(range(26, 38))
+        for contact in contacts:
+            game.registers.C = contact
+            game.call("AddPhoneNumber")
+            self.assertEqual(game.registers.F & 0x10, 0, contact)
+        self.assertEqual(game.read("wPhoneList", 33), bytes(contacts) + b"\x00")
+        game.registers.C = 38
+        game.call("AddPhoneNumber")
+        self.assertNotEqual(game.registers.F & 0x10, 0)
+        game.write("wPokegearPhoneScrollPosition", b"\x00")
+        game.write("wPokegearPhoneCursorPosition", b"\x02")
+        game.call("PokegearPhone_DeletePhoneNumber")
+        self.assertEqual(game.read("wPhoneList", 33),
+                         bytes(contacts[:2] + contacts[3:]) + b"\x00\x00")
+
+    def test_expanded_caller_list_includes_contacts_after_the_original_ten(self):
+        game = self.game
+        trainers = [5, 6, 7] + list(range(11, 25)) + list(range(26, 37))
+        callers = trainers + [37]
+        game.write("wPhoneList", bytes([1, 3, 4] + callers + [0]))
+        game.write("wQuietPhoneCall", b"\x5a")
+        for option in (0, 2):
+            with self.subTest(option=option):
+                game.write("wOptions2", bytes([option]))
+                game.call("GetAvailableCallers")
+                count = game.read("wNumAvailableCallers")[0]
+                self.assertEqual(count, len(callers))
+                self.assertEqual(game.read("wAvailableCallers", count), bytes(callers))
+                self.assertEqual(game.read("wQuietPhoneCall"), b"\x5a")
+
+    def test_caller_selection_is_even_and_rejects_out_of_range_samples(self):
+        game = self.game
+        _, random_address = game.symbols["Random"]
+        _, random_byte_address = game.symbols["hRandomAdd"]
+        game.memory[0, random_address:random_address + 6] = [
+            0xF0, random_byte_address & 0xFF, 0x3C,
+            0xE0, random_byte_address & 0xFF, 0xC9,
+        ]
+        game.write("wNumAvailableCallers", b"\x00")
+        game.call("ChooseRandomCaller")
+        self.assertEqual(game.registers.F & 0x10, 0)
+
+        for count in (1, 3, 20, 29, 32):
+            with self.subTest(count=count):
+                game.write("wNumAvailableCallers", bytes([count]))
+                game.write("wAvailableCallers", bytes(range(1, count + 1)))
+                frequencies = [0] * count
+                limit = 256 - 256 % count
+                for sample in range(limit):
+                    game.write("hRandomAdd", bytes([(sample - 1) & 0xFF]))
+                    game.call("ChooseRandomCaller")
+                    self.assertNotEqual(game.registers.F & 0x10, 0)
+                    self.assertIn(game.registers.A, range(1, count + 1))
+                    frequencies[game.registers.A - 1] += 1
+                self.assertEqual(frequencies, [limit // count] * count)
+
+        game.write("wNumAvailableCallers", b"\x14")
+        game.write("hRandomAdd", b"\xef")
+        random_calls = game.watch("Random")
+        game.call("ChooseRandomCaller")
+        self.assertEqual(len(random_calls), 17)
+        self.assertEqual(game.registers.A, 1)
+        game.write("hRandomAdd", b"\xff")
+        game.call("ChooseRandomCaller")
+        self.assertEqual(game.registers.A, 1)
+
+    def test_quiet_text_is_aborted_only_during_unannounced_calls(self):
+        game = self.game
+        for state in (0, 2):
+            game.write("wQuietPhoneCall", bytes([state]))
+            game.write("wScriptBank", b"\x23")
+            game.write("wScriptPos", b"\x34\x56")
+            game.write("wScriptStackSize", b"\x03")
+            game.call("SkipQuietPhoneText")
+            self.assertEqual(game.registers.F & 0x10, 0)
+            self.assertEqual(game.read("wScriptBank"), b"\x23")
+            self.assertEqual(game.read("wScriptPos", 2), b"\x34\x56")
+            self.assertEqual(game.read("wScriptStackSize"), b"\x03")
+        game.write("wQuietPhoneCall", b"\x01")
+        game.call("SkipQuietPhoneText")
+        bank, address = game.symbols["Script_QuietPhoneCallEnd"]
+        self.assertNotEqual(game.registers.F & 0x10, 0)
+        self.assertEqual(game.read("wScriptBank"), bytes([bank]))
+        self.assertEqual(game.read("wScriptPos", 2), address.to_bytes(2, "little"))
+        self.assertEqual(game.read("wScriptStackSize"), b"\x00")
+
+    def start_quiet_call(self, caller, contact):
+        game = self.game
+        bank, address = game.symbols[caller]
+        game.write("wCallerContact", bytes(9) + bytes([bank]) + address.to_bytes(2, "little"))
+        game.write("wCurCaller", bytes([contact]))
+        game.write("wQuietPhoneCall", b"\x01")
+        game.write("wScriptMode", b"\x01")
+        game.write("wScriptStackSize", b"\x00")
+        bank, address = game.symbols["Script_QuietPhoneCall"]
+        game.write("wScriptBank", bytes([bank]))
+        game.write("wScriptPos", address.to_bytes(2, "little"))
+
+    def test_quiet_chatter_finishes_without_ringing(self):
+        game = self.game
+        self.start_quiet_call("BuenaPhoneCallerScript", 37)
+        game.write("wTimeCyclesSinceLastCall", b"\x03")
+        ringing = game.watch("RingTwice_StartCall")
+        game.call("ScriptEvents")
+        self.assertFalse(ringing)
+        self.assertEqual(game.read("wQuietPhoneCall"), b"\x00")
+        self.assertEqual(game.read("wTimeCyclesSinceLastCall"), b"\x00")
+        self.assertEqual(game.read("wReceiveCallDelay_MinsRemaining"), b"\x14")
+
+    def test_gift_calls_ring_and_show_the_message(self):
+        for caller, contact, flag, text in (
+            ("GinaPhoneCallerScript", 21, 8, "GinaFoundItemText"),
+            ("WadePhoneCallerScript", 16, 4, "WadeFoundItemText"),
+        ):
+            for quiet in (True, False):
+                with self.subTest(caller=caller, quiet=quiet):
+                    game = Game()
+                    self.addCleanup(game.close)
+                    game.prepare_routine_calls()
+                    self.game = game
+                    self.start_quiet_call(caller, contact)
+                    if not quiet:
+                        game.write("wQuietPhoneCall", b"\x00")
+                        bank, address = game.symbols["Script_ReceivePhoneCall"]
+                        game.write("wScriptBank", bytes([bank]))
+                        game.write("wScriptPos", address.to_bytes(2, "little"))
+                    game.write("wDailyRematchFlags", bytes(4))
+                    game.write("wDailyPhoneTimeOfDayFlags", bytes(4))
+                    game.write("wDailyPhoneItemFlags", bytes(4))
+                    bank, address = game.symbols["Script_random.finish"]
+                    game.pyboy.hook_register(
+                        bank, address, lambda _: setattr(game.registers, "A", 0), None)
+                    game.memory[0, 0x3FEF] = 0xC9
+                    for name in ("ReanchorMap", "Script_promptbutton",
+                                 "Script_waitbutton", "Script_closetext", "HangUp"):
+                        bank, address = game.symbols[name]
+                        game.pyboy.hook_register(
+                            bank, address, lambda _: setattr(game.registers, "PC", 0x3FEF),
+                            None)
+                    events = []
+                    bank, address = game.symbols["RingTwice_StartCall"]
+                    game.pyboy.hook_register(
+                        bank, address,
+                        lambda _: (events.append(("ring",)),
+                                   setattr(game.registers, "PC", 0x3FEF)), None)
+                    bank, address = game.symbols["MapTextbox"]
+                    game.pyboy.hook_register(
+                        bank, address,
+                        lambda _: (events.append(
+                            ("text", game.registers.B, game.registers.HL)),
+                            setattr(game.registers, "PC", 0x3FEF)), None)
+                    game.call("ScriptEvents")
+                    gift_text = ("text", *game.symbols[text])
+                    self.assertEqual(events.count(("ring",)), 1)
+                    self.assertIn(gift_text, events)
+                    self.assertLess(events.index(("ring",)), events.index(gift_text))
+                    self.assertNotEqual(game.read("wDailyPhoneItemFlags")[0] & flag, 0)
+                    self.assertEqual(game.read("wQuietPhoneCall"), b"\x00")
+
+    def test_rare_wild_report_is_silent_only_during_unannounced_calls(self):
+        game = self.game
+        game.write("wCurCaller", b"\x1b")  # Chad, Route 38
+        game.write("wTimeOfDay", b"\x00")
+        game.write("wPokedexSeen", bytes(32))
+        _, random_address = game.symbols["Random"]
+        game.memory[0, random_address:random_address + 3] = [0x3E, 1, 0xC9]
+        game.memory[0, 0x3FEF] = 0xC9
+        printed = []
+        bank, address = game.symbols["PrintText"]
+        game.pyboy.hook_register(
+            bank, address,
+            lambda _: (printed.append(game.read("wQuietPhoneCall")[0]),
+                       setattr(game.registers, "PC", 0x3FEF)), None)
+        for state in (0, 1, 2):
+            with self.subTest(state=state):
+                game.write("wQuietPhoneCall", bytes([state]))
+                game.write("wScriptVar", b"\xff")
+                game.call("RandomUnseenWildMon")
+                self.assertEqual(game.read("wScriptVar"), b"\x00")
+        self.assertEqual(printed, [0, 2])
+
+    def test_quiet_rare_wild_call_finishes_without_text_or_ringing(self):
+        game = self.game
+        self.start_quiet_call("Phone_CheckIfUnseenRare_Male", 27)
+        game.write("wTimeOfDay", b"\x00")
+        game.write("wPokedexSeen", bytes(32))
+        _, random_address = game.symbols["Random"]
+        game.memory[0, random_address:random_address + 3] = [0x3E, 1, 0xC9]
+        game.memory[0, 0x3FEF] = 0xC9
+        printed = []
+        bank, address = game.symbols["PrintText"]
+        game.pyboy.hook_register(
+            bank, address,
+            lambda _: (printed.append(True), setattr(game.registers, "PC", 0x3FEF)),
+            None)
+        ringing = game.watch("RingTwice_StartCall")
+        game.call("ScriptEvents")
+        self.assertFalse(printed)
+        self.assertFalse(ringing)
+        self.assertEqual(game.read("wQuietPhoneCall"), b"\x00")
+
+    def test_phone_option_survives_primary_and_backup_options_saves(self):
+        game = self.game
+        game.write("wOptions2", b"\x01")
+        game.call("DebugRoomMenu_PhoneCalls")
+        self.assertEqual(game.read("wOptions2"), b"\x03")
+        game.call("ValidateSave")
+        game.call("ValidateBackupSave")
+        game.call("SaveOptions")
+        game.call("SaveBackupOptions")
+        for load in ("CheckPrimarySaveFile", "CheckBackupSaveFile"):
+            with self.subTest(load=load):
+                game.write("wOptions2", b"\x00")
+                game.call(load)
+                self.assertEqual(game.read("wOptions2"), b"\x03")
+
+    def test_quiet_rematch_still_rings(self):
+        game = self.game
+        self.start_quiet_call("JoeyPhoneCallerScript", 15)
+        game.write("wDailyRematchFlags", bytes(4))
+        game.write("wDailyPhoneTimeOfDayFlags", bytes(4))
+        bank, address = game.symbols["Script_random.finish"]
+        game.pyboy.hook_register(bank, address, lambda _: setattr(game.registers, "A", 0), None)
+        game.memory[0, 0x3FEF] = 0xC9
+        bank, address = game.symbols["ReanchorMap"]
+        game.pyboy.hook_register(
+            bank, address, lambda _: setattr(game.registers, "PC", 0x3FEF), None)
+        ringing = game.watch("RingTwice_StartCall")
+        bank, address = game.symbols["ScriptEvents"]
+        game.memory[0xFF70] = 1
+        game.memory[0x2000] = bank
+        game.write("hROMBank", bytes([bank]))
+        game.registers.SP = 0xC0E0
+        game.memory[0xC0E0:0xC0E2] = [0xF0, 0x3F]
+        game.registers.PC = address
+        game.wait(lambda: ringing, 100, "rematch call to ring")
+        self.assertEqual(game.read("wQuietPhoneCall"), b"\x02")
+        self.assertNotEqual(game.read("wDailyRematchFlags")[0] & 0x40, 0)
+
+    def test_quiet_swarm_calls_still_ring(self):
+        for caller, contact, flag, mask in (
+            ("AnthonyPhoneCallerScript", 19, "wSwarmFlags", 4),
+            ("ArniePhoneCallerScript", 23, "wSwarmFlags", 8),
+            ("RalphPhoneCallerScript", 17, "wDailyFlags1", 4),
+        ):
+            with self.subTest(caller=caller):
+                game = Game()
+                try:
+                    game.prepare_routine_calls()
+                    self.game = game
+                    self.start_quiet_call(caller, contact)
+                    # Skip Arnie's rematch roll so the first roll tests his swarm.
+                    game.write("wDailyRematchFlags", b"\x00\x20\x00\x00")
+                    game.write("wSwarmFlags", b"\x00")
+                    game.write("wDailyFlags1", b"\x00")
+                    bank, address = game.symbols["Script_random.finish"]
+                    game.pyboy.hook_register(
+                        bank, address, lambda _: setattr(game.registers, "A", 0), None)
+                    game.memory[0, 0x3FEF] = 0xC9
+                    bank, address = game.symbols["ReanchorMap"]
+                    game.pyboy.hook_register(
+                        bank, address, lambda _: setattr(game.registers, "PC", 0x3FEF), None)
+                    ringing = game.watch("RingTwice_StartCall")
+                    bank, address = game.symbols["ScriptEvents"]
+                    game.memory[0xFF70] = 1
+                    game.memory[0x2000] = bank
+                    game.write("hROMBank", bytes([bank]))
+                    game.registers.SP = 0xC0E0
+                    game.memory[0xC0E0:0xC0E2] = [0xF0, 0x3F]
+                    game.registers.PC = address
+                    game.wait(lambda: ringing, 100, f"{caller} swarm to ring")
+                    self.assertNotEqual(game.read(flag)[0] & mask, 0)
+                finally:
+                    game.close()
+
+
 class GameplayTests(unittest.TestCase):
+    def enter_new_game_options(self, game, previous_options):
+        title = game.watch("TitleScreenMain")
+        menu = game.watch("MainMenuJoypadLoop")
+        options = game.watch("_NewGameOptions.joypad_loop")
+        game.wait(lambda: title, 5000, "title screen")
+        game.press("start")
+        game.wait(lambda: menu, 600, "main menu")
+        game.pyboy.tick(60, game.render, False)
+        game.write("wOptions2", bytes([previous_options]))
+        game.press("a")
+        game.wait(lambda: options, 1200, "new-game options")
+        return menu
+
     def test_new_game_menu_toggles_wild_randomization(self):
         game = Game(render=True)
         self.addCleanup(game.close)
@@ -200,6 +520,164 @@ class GameplayTests(unittest.TestCase):
             game.press("right")
             game.wait(lambda: not game.read("wRandoFlags")[0] & 1, 120,
                       "wild encounter randomization to turn off")
+
+    def test_new_game_phone_option_and_description(self):
+        game = Game(render=True)
+        self.addCleanup(game.close)
+        with game.screenshot_on_failure(self.id()):
+            self.enter_new_game_options(game, 3)
+            self.assertEqual(game.read("wOptions2"), b"\x01")
+            for page in range(1, 4):
+                game.press("start")
+                game.wait(lambda: game.read("wNewGameOptionsPage")[0] == page,
+                          120, f"new-game page {page + 1}")
+                game.pyboy.tick(30, game.render, False)
+            game.pyboy.button_press("right")
+            game.press("start")
+            game.pyboy.button_release("right")
+            game.wait(lambda: game.read("wNewGameOptionsPage") == b"\x04", 120,
+                      "new-game page 5")
+            game.pyboy.tick(30, game.render, False)
+            self.assertEqual(game.read("wOptions2"), b"\x01")
+            vendor = game.read("wModFlags")
+            game.press("right")
+            self.assertEqual(game.read("wModFlags")[0] ^ vendor[0], 0x20)
+            game.press("left")
+            self.assertEqual(game.read("wModFlags"), vendor)
+            for _ in range(4):
+                game.press("down")
+            self.assertEqual(game.read("wJumptableIndex"), b"\x04")
+            game.press("right")
+            self.assertEqual(game.read("wOptions2"), b"\x03")
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[12 * 20 + 8:12 * 20 + 14],
+                             bytes([0x84, 0x95, 0x84, 0x8D, 0x93, 0x92]))
+            game.press("left")
+            self.assertEqual(game.read("wOptions2"), b"\x01")
+            game.press("right")
+            description = game.watch("ShowNewGameOptionDescription.wait_input")
+            game.press("a")
+            game.wait(lambda: description, 120, "phone option description")
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[12 * 20 + 1:12 * 20 + 7],
+                             bytes([0x84, 0x95, 0x84, 0x8D, 0x93, 0x92]))
+            self.assertEqual(tilemap[13 * 20 + 9:13 * 20 + 14],
+                             bytes([0xA6, 0xA8, 0xA5, 0xB3, 0xB2]))
+            game.press("b")
+            game.wait(lambda: game.read("wJumptableIndex") == b"\x04", 120,
+                      "phone option cursor restored")
+            game.pyboy.tick(30, game.render, False)
+            self.assertEqual(game.read("wOptions2"), b"\x03")
+            game.press("down")
+            self.assertEqual(game.read("wJumptableIndex"), b"\x05")
+            game.press("a")
+            game.wait(lambda: game.read("wNewGameOptionsPage") == b"\x05", 120,
+                      "continue to page 6")
+            game.pyboy.tick(30, game.render, False)
+            gender = game.watch("InitGender")
+            game.press("start")
+            game.pyboy.tick(30, game.render, False)
+            game.press("start")
+            game.wait(lambda: gender, 300, "gender selection")
+            self.assertEqual(game.read("wOptions2"), b"\x03")
+
+    def test_cancelling_new_game_restores_phone_option(self):
+        for previous in (1, 3):
+            with self.subTest(previous=previous):
+                game = Game(render=True)
+                self.addCleanup(game.close)
+                with game.screenshot_on_failure(self.id()):
+                    menu = self.enter_new_game_options(game, previous)
+                    self.assertEqual(game.read("wOptions2"), b"\x01")
+                    for page in range(1, 5):
+                        game.press("start")
+                        game.wait(lambda: game.read("wNewGameOptionsPage")[0] == page,
+                                  120, f"new-game page {page + 1}")
+                        game.pyboy.tick(30, game.render, False)
+                    for _ in range(4):
+                        game.press("down")
+                    if previous == 1:
+                        game.press("right")
+                    self.assertEqual(game.read("wOptions2")[0], previous ^ 2)
+                    for page in reversed(range(4)):
+                        game.press("b")
+                        game.wait(lambda: game.read("wNewGameOptionsPage")[0] == page,
+                                  120, f"back to new-game page {page + 1}")
+                        game.pyboy.tick(30, game.render, False)
+                    menu.clear()
+                    game.press("b")
+                    game.wait(lambda: menu, 600, "return to main menu")
+                    self.assertEqual(game.read("wOptions2"), bytes([previous]))
+
+    def test_regular_options_keep_frame_and_cancel(self):
+        game = Game(render=True)
+        self.addCleanup(game.close)
+        with game.screenshot_on_failure(self.id()):
+            title = game.watch("TitleScreenMain")
+            menu = game.watch("MainMenuJoypadLoop")
+            options = game.watch("_Option.joypad_loop")
+            game.wait(lambda: title, 5000, "title screen")
+            game.press("start")
+            game.wait(lambda: menu, 600, "main menu")
+            game.pyboy.tick(60, game.render, False)
+            game.press("down")
+            game.press("a")
+            game.wait(lambda: options, 1200, "options menu")
+            game.write("wOptions2", b"\x03")
+            for _ in range(6):
+                game.press("down")
+            self.assertEqual(game.read("wJumptableIndex")[0], 6)
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[14 * 20 + 1], 0xED)
+            frame = game.read("wTextboxFrame")
+            game.press("right")
+            self.assertNotEqual(game.read("wTextboxFrame"), frame)
+            game.press("down")
+            self.assertEqual(game.read("wJumptableIndex")[0], 7)
+            self.assertEqual(game.read("wTilemap", 20 * 18)[16 * 20 + 1], 0xED)
+            game.press("a")
+            self.assertEqual(game.read("wOptions2"), b"\x03")
+
+    def test_debug_phone_toggle_and_page_navigation(self):
+        game = Game(render=True)
+        self.addCleanup(game.close)
+        with game.screenshot_on_failure(self.id()):
+            title = game.watch("TitleScreenMain")
+            game.wait(lambda: title, 5000, "title screen")
+            game.write("wOptions2", b"\x01")
+            game.write("hJoyDown", b"\x0c")
+            bank, address = game.symbols["_DebugRoom"]
+            game.memory[0x2000] = bank
+            game.write("hROMBank", bytes([bank]))
+            game.registers.SP = 0xC0E0
+            game.memory[0xC0E0:0xC0E2] = [0xF0, 0x3F]
+            # The frame boundary may interrupt an ISR; restore interrupts before entry.
+            game.memory[0, 0x3FE8:0x3FEC] = [0xFB, 0xC3, address & 0xFF, address >> 8]
+            game.registers.PC = 0x3FE8
+            debug = game.watch("_DebugRoom.wait")
+            game.wait(lambda: debug, 600, "debug menu")
+            game.press("left")
+            game.wait(lambda: game.read("hDebugRoomMenuPage") == b"\x07", 120,
+                      "last debug page")
+            game.pyboy.tick(30, game.render, False)
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[1 * 20 + 17:1 * 20 + 20],
+                             bytes([0x80, 0x8B, 0x8B]))
+            game.press("a")
+            game.wait(lambda: game.read("wOptions2") == b"\x03", 120,
+                      "debug phone events mode")
+            game.pyboy.tick(30, game.render, False)
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[1 * 20 + 16:1 * 20 + 20],
+                             bytes([0x84, 0x95, 0x8D, 0x93]))
+            game.press("a")
+            game.wait(lambda: game.read("wOptions2") == b"\x01", 120,
+                      "debug phone all mode")
+            game.pyboy.tick(30, game.render, False)
+            game.press("down")
+            game.press("a")
+            game.wait(lambda: game.read("hDebugRoomMenuPage") == b"\x00", 120,
+                      "next debug page wraps to first")
 
 
 if __name__ == "__main__":

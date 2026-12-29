@@ -105,6 +105,7 @@ GetNewGameOptionDescString:
 	dw .desc_more_held
 	dw .desc_held_rate
 	dw .desc_enemy_damage
+	dw .desc_phone_calls
 .DescPage6:
 	dw .desc_permadeath
 	dw .desc_reset_wipe
@@ -292,3 +293,8 @@ GetNewGameOptionDescString:
 .desc_enemy_damage:
 	db "Multiplies damage<LF>"
 	db "from enemy moves.@"
+
+.desc_phone_calls:
+	db "EVENTS: rematches,<LF>"
+	db "swarms, gifts and<LF>"
+	db "story calls ring.@"
