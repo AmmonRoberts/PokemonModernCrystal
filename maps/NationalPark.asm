@@ -32,7 +32,7 @@ NationalParkTeacher1Script:
 	iftrue .GotQuickClaw
 	writetext NationalParkTeacher1Text
 	promptbutton
-	verbosegiveitem QUICK_CLAW
+	verbosegivegift QUICK_CLAW
 	iffalse .NoRoom
 	setevent EVENT_GOT_QUICK_CLAW
 .GotQuickClaw:
@@ -230,7 +230,7 @@ TrainerPokefanfBeverly1:
 
 .GiveNugget:
 	scall .Gift
-	verbosegiveitem NUGGET
+	verbosegivegift NUGGET
 	iffalse .NoRoom
 	clearflag ENGINE_BEVERLY_HAS_NUGGET
 	sjump .NumberAccepted

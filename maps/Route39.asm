@@ -56,7 +56,7 @@ TrainerPokefanmDerek:
 
 .HasNugget:
 	scall .Gift
-	verbosegiveitem NUGGET
+	verbosegivegift NUGGET
 	iffalse .NoRoom
 	clearflag ENGINE_DEREK_HAS_NUGGET
 	sjump .NumberAccepted

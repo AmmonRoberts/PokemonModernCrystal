@@ -100,7 +100,7 @@ SantosScript:
 .MetSantos:
 	writetext SantosGivesGiftText
 	promptbutton
-	verbosegiveitem SPELL_TAG
+	verbosegivegift SPELL_TAG
 	iffalse .Done
 	setevent EVENT_GOT_SPELL_TAG_FROM_SANTOS
 	writetext SantosGaveGiftText

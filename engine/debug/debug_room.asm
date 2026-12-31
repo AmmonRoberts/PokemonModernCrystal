@@ -64,6 +64,7 @@ DEF DEBUGROOMMENU_NUM_PAGES EQU const_value
 	const DEBUGROOMMENUITEM_TM_LEARN_RANDO      ; 31
 	const DEBUGROOMMENUITEM_LEVEL_MOVE_RANDO    ; 32
 	const DEBUGROOMMENUITEM_PHONE_CALLS         ; 33
+	const DEBUGROOMMENUITEM_GIFT_ITEM_RANDO
 
 _DebugRoom::
 	ldh a, [hJoyDown]
@@ -105,6 +106,7 @@ _DebugRoom::
 	cp DEBUGROOMMENU_PAGE_8
 	jr nz, .status_done
 	call DebugRoom_PrintPhoneCalls
+	call DebugRoom_PrintGiftItemRando
 	jr .status_done
 .page7_status
 	call DebugRoom_PrintHeldItemRate
@@ -277,6 +279,7 @@ _DebugRoom::
 	db "TM LEARN RAND@"
 	db "LV MOVE RAND@"
 	db "PHONE CALLS@"
+	db "GIFT ITEMS@"
 .Jumptable:
 ; entries correspond to DEBUGROOMMENUITEM_* constants
 	dw DebugRoomMenu_SpClear
@@ -331,6 +334,7 @@ _DebugRoom::
 	dw DebugRoomMenu_TMLearnRando
 	dw DebugRoomMenu_LevelMoveRando
 	dw DebugRoomMenu_PhoneCalls
+	dw DebugRoomMenu_GiftItemRando
 
 .MenuItems:
 ; entries correspond to DEBUGROOMMENU_* constants
@@ -420,8 +424,9 @@ _DebugRoom::
 	db -1
 
 	; DEBUGROOMMENU_PAGE_8
-	db 2
+	db 3
 	db DEBUGROOMMENUITEM_PHONE_CALLS
+	db DEBUGROOMMENUITEM_GIFT_ITEM_RANDO
 	db DEBUGROOMMENUITEM_NEXT
 	db -1
 
@@ -1874,6 +1879,29 @@ DebugRoomMenu_PhoneCalls:
 	xor 1 << PHONE_QUIET
 	ld [hl], a
 	ret
+
+DebugRoomMenu_GiftItemRando:
+	ld a, [wGiftItemRandMode]
+	xor 1
+	ld [wGiftItemRandMode], a
+	ret
+
+DebugRoom_PrintGiftItemRando:
+	hlcoord 16, 2
+	ld de, .Label
+	call PlaceString
+	ld a, [wGiftItemRandMode]
+	and a
+	hlcoord 16, 3
+	ld de, .Standard
+	jr z, .Print
+	ld de, .Randomized
+.Print
+	call PlaceString
+	ret
+.Label:      db "GIT:@"
+.Standard:   db " STD@"
+.Randomized: db "RAND@"
 
 DebugRoom_PrintPhoneCalls:
 	hlcoord 16, 0

@@ -84,7 +84,7 @@ TrainerBirdKeeperVance1:
 	checkevent EVENT_GOT_CARBOS_FROM_VANCE
 	iftrue .ReceivedCarbosBefore
 	scall Route44RematchGiftM
-	verbosegiveitem CARBOS
+	verbosegivegift CARBOS
 	iffalse VancePackFull
 	setevent EVENT_GOT_CARBOS_FROM_VANCE
 	sjump Route44NumberAcceptedM
@@ -96,7 +96,7 @@ TrainerBirdKeeperVance1:
 	opentext
 	writetext BirdKeeperVance2BeatenText
 	waitbutton
-	verbosegiveitem CARBOS
+	verbosegivegift CARBOS
 	iffalse VancePackFull
 	clearevent EVENT_VANCE_CARBOS
 	setevent EVENT_GOT_CARBOS_FROM_VANCE
@@ -234,17 +234,17 @@ TrainerFisherWilton1:
 	checkevent EVENT_WILTON_HAS_POKE_BALL
 	iftrue .PokeBall
 .UltraBall:
-	verbosegiveitem ULTRA_BALL
+	verbosegivegift ULTRA_BALL
 	iffalse .Route44PackFullM
 	sjump .ItemReceived
 
 .GreatBall:
-	verbosegiveitem GREAT_BALL
+	verbosegivegift GREAT_BALL
 	iffalse .Route44PackFullM
 	sjump .ItemReceived
 
 .PokeBall:
-	verbosegiveitem POKE_BALL
+	verbosegivegift POKE_BALL
 	iffalse .Route44PackFullM
 .ItemReceived:
 	clearflag ENGINE_WILTON_HAS_ITEM

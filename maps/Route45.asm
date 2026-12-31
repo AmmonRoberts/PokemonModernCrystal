@@ -56,7 +56,7 @@ TrainerBlackbeltKenji:
 	checkevent EVENT_KENJI_ON_BREAK
 	iffalse Route45NumberAcceptedM
 	scall Route45GiftM
-	verbosegiveitem PP_UP
+	verbosegivegift PP_UP
 	iffalse .NoRoom
 	clearevent EVENT_KENJI_ON_BREAK
 	special SampleKenjiBreakCountdown
@@ -212,7 +212,7 @@ TrainerHikerParry:
 	checkevent EVENT_GOT_IRON_FROM_PARRY
 	iftrue .GotIron
 	scall Route45RematchGiftM
-	verbosegiveitem IRON
+	verbosegivegift IRON
 	iffalse HikerParryHasIron
 	setevent EVENT_GOT_IRON_FROM_PARRY
 	sjump Route45NumberAcceptedM
@@ -224,7 +224,7 @@ TrainerHikerParry:
 	opentext
 	writetext HikerParryGivesIronText
 	waitbutton
-	verbosegiveitem IRON
+	verbosegivegift IRON
 	iffalse HikerParryHasIron
 	clearevent EVENT_PARRY_IRON
 	setevent EVENT_GOT_IRON_FROM_PARRY

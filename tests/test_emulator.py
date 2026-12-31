@@ -108,6 +108,95 @@ class RoutineTests(unittest.TestCase):
         self.addCleanup(self.game.close)
         self.game.prepare_routine_calls()
 
+    def test_gift_randomizer_uses_safe_pool_and_preserves_standard_item(self):
+        game = self.game
+        game.write("wGiftItemRandMode", b"\x00")
+        game.write("wScriptVar", b"\x99")  # BERRY
+        game.call("RandomizeGiftItem")
+        self.assertEqual(game.read("wScriptVar"), b"\x99")
+
+        bank, start = game.symbols["RandomizableItems"]
+        end_bank, end = game.symbols["RandomizeGiftItem"]
+        self.assertEqual(bank, end_bank)
+        pool = bytes(game.memory[bank, start:end])
+        self.assertEqual(len(pool), 176)
+        attr_bank, attrs = game.symbols["ItemAttributes"]
+        for item in pool:
+            with self.subTest(item=item):
+                self.assertGreater(item, 0)
+                self.assertLess(item, 0xF8)  # HM range
+                self.assertNotEqual(game.memory[attr_bank, attrs + (item - 1) * 7 + 5], 2)
+        game.write("wGiftItemRandMode", b"\x01")
+        results = set()
+        for _ in range(100):
+            game.write("wScriptVar", b"\x99")
+            game.call("RandomizeGiftItem")
+            results.add(game.read("wScriptVar")[0])
+        self.assertTrue(results <= set(pool))
+        self.assertFalse(results & {0xAE, 0xB4})  # HEADBUTT and ROCK SMASH
+        self.assertGreater(len(results), 1)
+
+        for field_tm in (0xAE, 0xB4):
+            game.memory[bank, start:end] = [field_tm, 0x12] * 88
+            for _ in range(20):
+                game.call("RandomizeGiftItem")
+                self.assertEqual(game.read("wScriptVar"), b"\x12")
+
+    def test_gift_script_gives_selected_item_and_preserves_bag_full_result(self):
+        game = self.game
+        bank, start = game.symbols["Route30BerryHousePokefanMScript"]
+        _, end = game.symbols["Route30BerryHousePokefanMScript.GotBerry"]
+        rand_bank, rand_addr = game.symbols["RandomizeGiftItem"]
+        pattern = bytes([0x15, 0x99, 0x0E, rand_bank, rand_addr & 0xFF,
+                         rand_addr >> 8, 0x9E, 0xFF, 1])
+        script = bytes(game.memory[bank, start:end])
+        offset = script.index(pattern)
+        pool_bank, pool_addr = game.symbols["RandomizableItems"]
+        game.memory[pool_bank, pool_addr:pool_addr + 176] = [0x12] * 176
+        for mode, full, expected_item, expected_result in (
+                (0, False, 0x99, 1), (1, False, 0x12, 1),
+                (1, True, 0x12, 0)):
+            with self.subTest(mode=mode, full=full):
+                game.write("wGiftItemRandMode", bytes([mode]))
+                game.write("wScriptBank", bytes([bank]))
+                game.write("wScriptPos", (start + offset).to_bytes(2, "little"))
+                contents = bytes([40] + [9, 1] * 40 + [0xFF]) if full else b"\x00\xff"
+                game.write("wNumItems", contents)
+                for _ in range(3):
+                    game.call("RunScriptCommand")
+                self.assertEqual(game.read("wCurItem"), bytes([expected_item]))
+                self.assertEqual(game.read("wScriptVar"), bytes([expected_result]))
+                if not full:
+                    self.assertEqual(game.read("wNumItems", 4),
+                                     bytes([1, expected_item, 1, 0xFF]))
+
+    def test_clair_gifts_display_the_selected_item(self):
+        game = self.game
+        pool_bank, pool_addr = game.symbols["RandomizableItems"]
+        game.memory[pool_bank, pool_addr:pool_addr + 176] = [0x12] * 176
+        rand_bank, rand_addr = game.symbols["RandomizeGiftItem"]
+        call = bytes([0x0E, rand_bank, rand_addr & 0xFF, rand_addr >> 8,
+                      0x1F, 0xFF, 1])
+        for label, end_label in (
+                ("BlackthornGymClairScript.AlreadyGotBadge",
+                 "BlackthornGymClairScript.BagFull"),
+                ("DragonsDenB1F_ClairScene", "DragonsDenB1F_ClairScene.BagFull")):
+            with self.subTest(script=label):
+                bank, start = game.symbols[label]
+                _, end = game.symbols[end_label]
+                script = bytes(game.memory[bank, start:end])
+                offset = script.index(call) - 2
+                self.assertEqual(script[offset], 0x15)  # setval
+                game.write("wGiftItemRandMode", b"\x01")
+                game.write("wScriptBank", bytes([bank]))
+                game.write("wScriptPos", (start + offset).to_bytes(2, "little"))
+                game.write("wNumItems", b"\x00\xff")
+                for _ in range(6):
+                    game.call("RunScriptCommand")
+                self.assertEqual(game.read("wCurItem"), b"\x12")
+                self.assertEqual(game.read("wStringBuffer3", 7),
+                                 bytes([0x8F, 0x8E, 0x93, 0x88, 0x8E, 0x8D, 0x50]))
+
     def test_battle_lookup_uses_all_324_type_chart_entries(self):
         game = self.game
         values = (0, 5, 10, 20)
@@ -153,6 +242,28 @@ class RoutineTests(unittest.TestCase):
 
 
 class SaveLoadTests(unittest.TestCase):
+    def test_gift_item_option_save_and_legacy_load(self):
+        game = Game()
+        self.addCleanup(game.close)
+        game.prepare_routine_calls()
+        game.write("wGiftItemRandMode", b"\x01")
+        game.call("SaveTMLearnRandMode")
+        game.write("wGiftItemRandMode", b"\x00")
+        game.call("_LoadData")
+        self.assertEqual(game.read("wGiftItemRandMode"), b"\x01")
+        game.registers.A = 1
+        game.call("OpenSRAM")
+        game.write("sGiftItemRandMode", b"\x02")
+        game.call("CloseSRAM")
+        game.call("_LoadData")
+        self.assertEqual(game.read("wGiftItemRandMode"), b"\x00")
+        game.registers.A = 1
+        game.call("OpenSRAM")
+        game.write("sGiftItemRandSignature", b"\x00\x00\x00\x00")
+        game.call("CloseSRAM")
+        game.call("_LoadData")
+        self.assertEqual(game.read("wGiftItemRandMode"), b"\x00")
+
     def test_options_and_generated_chart_survive_save_and_load(self):
         game = Game()
         self.addCleanup(game.close)
@@ -521,6 +632,42 @@ class GameplayTests(unittest.TestCase):
             game.wait(lambda: not game.read("wRandoFlags")[0] & 1, 120,
                       "wild encounter randomization to turn off")
 
+    def test_new_game_gift_items_option_and_description(self):
+        game = Game(render=True)
+        self.addCleanup(game.close)
+        with game.screenshot_on_failure(self.id()):
+            self.enter_new_game_options(game, 0)
+            for _ in range(4):
+                game.press("down")
+            game.press("right")
+            self.assertEqual(game.read("wRandoFlags")[0] & 0x40, 0x40)
+            game.press("left")
+            self.assertEqual(game.read("wRandoFlags")[0] & 0x40, 0)
+            for page in (1, 2):
+                game.press("start")
+                game.wait(lambda: game.read("wNewGameOptionsPage")[0] == page,
+                          120, f"new-game page {page + 1}")
+                game.pyboy.tick(30, game.render, False)
+            self.assertEqual(game.read("wGiftItemRandMode"), b"\x00")
+            game.press("down")
+            self.assertEqual(game.read("wJumptableIndex"), b"\x01")
+            game.press("right")
+            self.assertEqual(game.read("wGiftItemRandMode"), b"\x01")
+            description = game.watch("ShowNewGameOptionDescription.wait_input")
+            game.press("a")
+            game.wait(lambda: description, 120, "gift item description")
+            tilemap = game.read("wTilemap", 20 * 18)
+            self.assertEqual(tilemap[13 * 20 + 1:13 * 20 + 15],
+                             bytes([0xAD, 0xAE, 0xAD, 0xE3, 0xB2, 0xB3, 0xAE,
+                                    0xB1, 0xB8, 0x7F, 0xA6, 0xA8, 0xA5, 0xB3]))
+            self.assertEqual(tilemap[14 * 20 + 1:14 * 20 + 7],
+                             bytes([0xA8, 0xB3, 0xA4, 0xAC, 0xB2, 0xE8]))
+            game.press("b")
+            game.wait(lambda: game.read("wJumptableIndex") == b"\x01", 120,
+                      "gift item cursor restored")
+            game.press("left")
+            self.assertEqual(game.read("wGiftItemRandMode"), b"\x00")
+
     def test_new_game_phone_option_and_description(self):
         game = Game(render=True)
         self.addCleanup(game.close)
@@ -673,6 +820,12 @@ class GameplayTests(unittest.TestCase):
             game.press("a")
             game.wait(lambda: game.read("wOptions2") == b"\x01", 120,
                       "debug phone all mode")
+            game.pyboy.tick(30, game.render, False)
+            game.write("wGiftItemRandMode", b"\x00")
+            game.press("down")
+            game.press("a")
+            game.wait(lambda: game.read("wGiftItemRandMode") == b"\x01", 120,
+                      "debug gift item randomization")
             game.pyboy.tick(30, game.render, False)
             game.press("down")
             game.press("a")

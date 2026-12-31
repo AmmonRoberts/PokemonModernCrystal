@@ -162,7 +162,7 @@ TrainerCooltrainermKevin:
 	iftrue .AfterNuggetBridge
 	writetext CooltrainermKevinNuggetText
 	promptbutton
-	verbosegiveitem NUGGET
+	verbosegivegift NUGGET
 	iffalse .NoRoomForNugget
 	setevent EVENT_CLEARED_NUGGET_BRIDGE
 .AfterNuggetBridge:

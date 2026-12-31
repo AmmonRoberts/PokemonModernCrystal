@@ -265,7 +265,7 @@ TrainerSchoolboyAlan1:
 
 .GiveFireStone:
 	scall .Gift
-	verbosegiveitem FIRE_STONE
+	verbosegivegift FIRE_STONE
 	iffalse .BagFull
 	clearflag ENGINE_ALAN_HAS_FIRE_STONE
 	setevent EVENT_ALAN_GAVE_FIRE_STONE
@@ -336,7 +336,7 @@ ArthurScript:
 .MetArthur:
 	writetext ArthurGivesGiftText
 	promptbutton
-	verbosegiveitem HARD_STONE
+	verbosegivegift HARD_STONE
 	iffalse .BagFull
 	setevent EVENT_GOT_HARD_STONE_FROM_ARTHUR
 	writetext ArthurGaveGiftText

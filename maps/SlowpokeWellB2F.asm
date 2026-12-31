@@ -14,7 +14,7 @@ SlowpokeWellB2FGymGuideScript:
 	iftrue .GotKingsRock
 	writetext SlowpokeWellB2FGymGuideText
 	promptbutton
-	verbosegiveitem KINGS_ROCK
+	verbosegivegift KINGS_ROCK
 	iffalse .NoRoom
 	setevent EVENT_GOT_KINGS_ROCK_IN_SLOWPOKE_WELL
 .NoRoom:

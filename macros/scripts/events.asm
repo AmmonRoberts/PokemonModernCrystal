@@ -993,6 +993,13 @@ MACRO verbosegiveitem
 	endc
 ENDM
 
+; Only use for gifts whose original item is not needed for progression.
+MACRO verbosegivegift
+	setval \1
+	callasm RandomizeGiftItem
+	verbosegiveitem ITEM_FROM_MEM
+ENDM
+
 	const verbosegiveitemvar_command ; $9f
 MACRO verbosegiveitemvar
 	db verbosegiveitemvar_command

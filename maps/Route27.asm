@@ -126,7 +126,7 @@ TrainerBirdKeeperJose2:
 
 .HasStarPiece:
 	scall .Gift
-	verbosegiveitem STAR_PIECE
+	verbosegivegift STAR_PIECE
 	iffalse .NoRoom
 	clearflag ENGINE_JOSE_HAS_STAR_PIECE
 	sjump .NumberAccepted

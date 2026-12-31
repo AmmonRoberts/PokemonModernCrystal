@@ -188,6 +188,10 @@ sTMLearnRandSignature:: ds 4
 sLevelMoveRandMode:: db
 sLevelMoveRandSignature:: ds 4
 
+; Gift item randomizer mode and format signature.
+sGiftItemRandMode:: db
+sGiftItemRandSignature:: ds 4
+
 
 ; The PC boxes will not fit into one SRAM bank,
 ; so they use multiple SECTIONs

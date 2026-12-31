@@ -2,6 +2,52 @@
 ; Resides in "Crystal Features 1 Ext" (bank $21) because "Crystal Features 1"
 ; (bank $12) is full.  All routines here are called via farcall from CF1.
 
+BerryRandomizationOptionHandler::
+	ldh a, [hJoyPressed]
+	bit B_PAD_LEFT, a
+	jr nz, .Toggle
+	bit B_PAD_RIGHT, a
+	jr z, .NonePressed
+.Toggle:
+	ld hl, wRandoFlags
+	ld a, [hl]
+	xor 1 << RANDFLAG_BERRY_RAND_F
+	ld [hl], a
+.NonePressed:
+	ld a, [wRandoFlags]
+	bit RANDFLAG_BERRY_RAND_F, a
+	jr nz, .Randomized
+	ld de, .Standard
+	jr .Display
+.Randomized:
+	ld de, .Randomized_str
+.Display:
+	hlcoord 8, 12
+	call PlaceString
+	ret
+.Standard:       db "STANDARD  @"
+.Randomized_str: db "RANDOMIZED@"
+
+GiftItemRandOptionHandler::
+	ldh a, [hJoyPressed]
+	and PAD_LEFT | PAD_RIGHT
+	jr z, .Display
+	ld a, [wGiftItemRandMode]
+	xor 1
+	ld [wGiftItemRandMode], a
+.Display
+	ld a, [wGiftItemRandMode]
+	and a
+	ld de, .Standard
+	jr z, .Place
+	ld de, .Randomized
+.Place
+	hlcoord 8, 6
+	call PlaceString
+	ret
+.Standard:   db "STANDARD  @"
+.Randomized: db "RANDOMIZED@"
+
 TMVendorOptionHandler::
 	ldh a, [hJoyPressed]
 	and PAD_LEFT | PAD_RIGHT
