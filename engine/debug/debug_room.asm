@@ -1882,7 +1882,11 @@ DebugRoomMenu_PhoneCalls:
 
 DebugRoomMenu_GiftItemRando:
 	ld a, [wGiftItemRandMode]
-	xor 1
+	inc a
+	cp NUM_GIFT_ITEM_RAND_MODES
+	jr c, .Set
+	xor a
+.Set
 	ld [wGiftItemRandMode], a
 	ret
 
@@ -1891,17 +1895,25 @@ DebugRoom_PrintGiftItemRando:
 	ld de, .Label
 	call PlaceString
 	ld a, [wGiftItemRandMode]
-	and a
+	ld e, a
+	ld d, 0
+	ld hl, .Strings
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
 	hlcoord 16, 3
-	ld de, .Standard
-	jr z, .Print
-	ld de, .Randomized
-.Print
 	call PlaceString
 	ret
 .Label:      db "GIT:@"
+.Strings:
+	dw .Standard
+	dw .Randomized
+	dw .Disabled
 .Standard:   db " STD@"
 .Randomized: db "RAND@"
+.Disabled:   db " OFF@"
 
 DebugRoom_PrintPhoneCalls:
 	hlcoord 16, 0

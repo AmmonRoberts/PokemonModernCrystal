@@ -1,8 +1,11 @@
-; wScriptVar contains the original item and receives the selected item.
+; wScriptVar contains the original item and receives the selected item,
+; or NO_ITEM when gifts are disabled.
 RandomizeGiftItem::
 	ld a, [wGiftItemRandMode]
-	and a
+	cp GIFT_ITEM_RAND_STANDARD
 	ret z
+	cp GIFT_ITEM_RAND_DISABLED
+	jr z, .Disabled
 .Roll:
 	ld a, NUM_RANDOMIZABLE_ITEMS
 	call RandomRange
@@ -17,3 +20,12 @@ RandomizeGiftItem::
 	jr z, .Roll
 	ld [wScriptVar], a
 	ret
+.Disabled:
+	xor a
+	ld [wScriptVar], a
+	ret
+
+GiftItemsDisabledText::
+	text "Gift items are"
+	line "disabled."
+	done

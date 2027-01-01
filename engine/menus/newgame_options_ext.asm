@@ -30,23 +30,47 @@ BerryRandomizationOptionHandler::
 
 GiftItemRandOptionHandler::
 	ldh a, [hJoyPressed]
-	and PAD_LEFT | PAD_RIGHT
+	bit B_PAD_RIGHT, a
+	jr nz, .Right
+	bit B_PAD_LEFT, a
 	jr z, .Display
+.Left
 	ld a, [wGiftItemRandMode]
-	xor 1
+	and a
+	jr z, .WrapLeft
+	dec a
+	jr .Set
+.WrapLeft
+	ld a, NUM_GIFT_ITEM_RAND_MODES - 1
+	jr .Set
+.Right
+	ld a, [wGiftItemRandMode]
+	inc a
+	cp NUM_GIFT_ITEM_RAND_MODES
+	jr c, .Set
+	xor a
+.Set
 	ld [wGiftItemRandMode], a
 .Display
 	ld a, [wGiftItemRandMode]
-	and a
-	ld de, .Standard
-	jr z, .Place
-	ld de, .Randomized
-.Place
+	ld e, a
+	ld d, 0
+	ld hl, .Strings
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
 	hlcoord 8, 6
 	call PlaceString
 	ret
+.Strings:
+	dw .Standard
+	dw .Randomized
+	dw .Disabled
 .Standard:   db "STANDARD  @"
 .Randomized: db "RANDOMIZED@"
+.Disabled:   db "DISABLED  @"
 
 TMVendorOptionHandler::
 	ldh a, [hJoyPressed]

@@ -68,6 +68,7 @@ BlackthornGymClairScript:
 	promptbutton
 	setval TM_DRAGONBREATH
 	callasm RandomizeGiftItem
+	iffalse .GiftDisabled
 	giveitem ITEM_FROM_MEM
 	iffalse .BagFull
 	readmem wCurItem
@@ -79,6 +80,12 @@ BlackthornGymClairScript:
 	setevent EVENT_GOT_TM24_DRAGONBREATH
 	writetext BlackthornGymClairText_DescribeTM24
 	promptbutton
+	sjump .GotTM24
+
+.GiftDisabled:
+	farwritetext GiftItemsDisabledText
+	promptbutton
+	setevent EVENT_GOT_TM24_DRAGONBREATH
 	sjump .GotTM24
 
 .BagFull:

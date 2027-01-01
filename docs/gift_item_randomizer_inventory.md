@@ -4,6 +4,9 @@ This describes the current implementation, not a proposed design. Each entry
 identifies an **original reward and its source**; the same item may be
 randomized at one source and unchanged at another. When GIFT ITEMS is STANDARD,
 all of these sources retain their original rewards.
+In DISABLED mode, the randomized sources listed below display "Gift items are
+disabled." and give no item; their scripts continue as though the gift was
+handled, so one-time gifts are consumed. Unchanged sources remain available.
 
 Randomized gifts draw from the [overworld item pool](../data/items/randomizable_items.asm),
 except that the [gift picker](../engine/events/gift_item_randomizer.asm) rejects

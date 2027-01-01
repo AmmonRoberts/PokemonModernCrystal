@@ -1047,7 +1047,7 @@ _LoadData:
 	cp $31
 	jr nz, .gift_item_rand_uninitialized
 	ld a, [sGiftItemRandMode]
-	cp 2
+	cp NUM_GIFT_ITEM_RAND_MODES
 	jr c, .gift_item_rand_loaded
 .gift_item_rand_uninitialized
 	xor a

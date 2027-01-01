@@ -1855,7 +1855,7 @@ wLevelMoveRandMode:: db
 ; 0 = standard level-up moves, 1 = randomly rolled moves.
 
 wGiftItemRandMode:: db
-; 0 = standard gifts, 1 = randomized eligible gifts.
+; See GIFT_ITEM_RAND_* in constants/randomizer_constants.asm.
 
 wAvailableCallers:: ds CONTACT_LIST_SIZE
 wQuietPhoneCall:: db

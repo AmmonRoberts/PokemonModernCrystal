@@ -56,6 +56,7 @@ DragonsDenB1F_ClairScene:
 	promptbutton
 	setval TM_DRAGONBREATH
 	callasm RandomizeGiftItem
+	iffalse .GiftDisabled
 	giveitem ITEM_FROM_MEM
 	iffalse .BagFull
 	readmem wCurItem
@@ -69,6 +70,13 @@ DragonsDenB1F_ClairScene:
 	promptbutton
 	writetext ClairText_WhatsTheMatterDragonDen
 	waitbutton
+	closetext
+	sjump .FinishClair
+
+.GiftDisabled:
+	farwritetext GiftItemsDisabledText
+	promptbutton
+	setevent EVENT_GOT_TM24_DRAGONBREATH
 	closetext
 	sjump .FinishClair
 

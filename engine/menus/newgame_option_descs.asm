@@ -154,7 +154,8 @@ GetNewGameOptionDescString:
 	db "ground.@"
 
 .desc_gift_items:
-	db "Randomizes<LF>"
+	db "Randomizes or<LF>"
+	db "disables<LF>"
 	db "non-story gift<LF>"
 	db "items.@"
 

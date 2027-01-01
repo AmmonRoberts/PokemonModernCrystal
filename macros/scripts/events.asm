@@ -997,7 +997,15 @@ ENDM
 MACRO verbosegivegift
 	setval \1
 	callasm RandomizeGiftItem
+	iffalse .gift_disabled\@
 	verbosegiveitem ITEM_FROM_MEM
+	sjump .gift_done\@
+.gift_disabled\@
+	farwritetext GiftItemsDisabledText
+	promptbutton
+	; Continue the caller's success path without giving an item.
+	setval TRUE
+.gift_done\@
 ENDM
 
 	const verbosegiveitemvar_command ; $9f
