@@ -47,7 +47,7 @@ CharcoalKilnApprentice:
 .Thanks:
 	writetext CharcoalKilnApprenticeText2
 	promptbutton
-	verbosegiveitem CHARCOAL
+	verbosegivegift CHARCOAL
 	iffalse .Done
 	setevent EVENT_GOT_CHARCOAL_IN_CHARCOAL_KILN
 	closetext

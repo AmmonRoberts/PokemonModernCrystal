@@ -78,7 +78,7 @@ SunnyScript:
 	writetext SunnyGivesGiftText2
 	promptbutton
 .next
-	verbosegiveitem MAGNET
+	verbosegivegift MAGNET
 	iffalse SunnyDoneScript
 	setevent EVENT_GOT_MAGNET_FROM_SUNNY
 	writetext SunnyGaveGiftText

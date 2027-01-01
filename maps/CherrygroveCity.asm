@@ -209,7 +209,7 @@ MysticWaterGuy:
 	iftrue .After
 	writetext MysticWaterGuyTextBefore
 	promptbutton
-	verbosegiveitem MYSTIC_WATER
+	verbosegivegift MYSTIC_WATER
 	iffalse .Exit
 	setevent EVENT_GOT_MYSTIC_WATER_IN_CHERRYGROVE
 .After:

@@ -14,6 +14,13 @@ When starting a new game, you can configure options across multiple pages:
 - **Starters** - Standard (Chikorita/Cyndaquil/Totodile) or Randomized
 - **Trainer Battles** - Standard or Randomized (preserves levels)
 - **Overworld Items** - Standard or Randomized
+- **Gift Items** - Standard, Randomized, or Disabled. Randomizes or disables
+  eligible NPC gifts, including trainer phone gifts and nonessential TM rewards.
+  Randomized gifts use the overworld item pool. Key items, HMs,
+  story/field-move items, purchases, and contest prizes remain unchanged.
+  NPC dialogue may still name the original item; a full bag causes a reroll
+  when the gift is attempted again. The option is also on page 8 of the
+  debug menu. Disabled gifts are consumed without giving an item.
 - **Berries** - Standard or Randomized
 - **Nicknames** - Standard or Randomized
 - **Type Matchups** - Standard, Randomized, or Balanced. Charts derive from the

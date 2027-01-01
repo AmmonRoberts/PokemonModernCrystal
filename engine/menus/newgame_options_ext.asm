@@ -2,6 +2,76 @@
 ; Resides in "Crystal Features 1 Ext" (bank $21) because "Crystal Features 1"
 ; (bank $12) is full.  All routines here are called via farcall from CF1.
 
+BerryRandomizationOptionHandler::
+	ldh a, [hJoyPressed]
+	bit B_PAD_LEFT, a
+	jr nz, .Toggle
+	bit B_PAD_RIGHT, a
+	jr z, .NonePressed
+.Toggle:
+	ld hl, wRandoFlags
+	ld a, [hl]
+	xor 1 << RANDFLAG_BERRY_RAND_F
+	ld [hl], a
+.NonePressed:
+	ld a, [wRandoFlags]
+	bit RANDFLAG_BERRY_RAND_F, a
+	jr nz, .Randomized
+	ld de, .Standard
+	jr .Display
+.Randomized:
+	ld de, .Randomized_str
+.Display:
+	hlcoord 8, 12
+	call PlaceString
+	ret
+.Standard:       db "STANDARD  @"
+.Randomized_str: db "RANDOMIZED@"
+
+GiftItemRandOptionHandler::
+	ldh a, [hJoyPressed]
+	bit B_PAD_RIGHT, a
+	jr nz, .Right
+	bit B_PAD_LEFT, a
+	jr z, .Display
+.Left
+	ld a, [wGiftItemRandMode]
+	and a
+	jr z, .WrapLeft
+	dec a
+	jr .Set
+.WrapLeft
+	ld a, NUM_GIFT_ITEM_RAND_MODES - 1
+	jr .Set
+.Right
+	ld a, [wGiftItemRandMode]
+	inc a
+	cp NUM_GIFT_ITEM_RAND_MODES
+	jr c, .Set
+	xor a
+.Set
+	ld [wGiftItemRandMode], a
+.Display
+	ld a, [wGiftItemRandMode]
+	ld e, a
+	ld d, 0
+	ld hl, .Strings
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld d, [hl]
+	ld e, a
+	hlcoord 8, 6
+	call PlaceString
+	ret
+.Strings:
+	dw .Standard
+	dw .Randomized
+	dw .Disabled
+.Standard:   db "STANDARD  @"
+.Randomized: db "RANDOMIZED@"
+.Disabled:   db "DISABLED  @"
+
 TMVendorOptionHandler::
 	ldh a, [hJoyPressed]
 	and PAD_LEFT | PAD_RIGHT

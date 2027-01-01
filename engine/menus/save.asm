@@ -465,6 +465,16 @@ WriteTMLearnRandMode:
 	ld [hl], $52
 	inc hl
 	ld [hl], $31
+	ld a, [wGiftItemRandMode]
+	ld [sGiftItemRandMode], a
+	ld hl, sGiftItemRandSignature
+	ld [hl], $47
+	inc hl
+	ld [hl], $49
+	inc hl
+	ld [hl], $52
+	inc hl
+	ld [hl], $31
 	ret
 
 Function14d6c: ; unreferenced
@@ -1022,6 +1032,27 @@ _LoadData:
 	xor a
 .level_move_rand_loaded
 	ld [wLevelMoveRandMode], a
+
+	ld hl, sGiftItemRandSignature
+	ld a, [hli]
+	cp $47
+	jr nz, .gift_item_rand_uninitialized
+	ld a, [hli]
+	cp $49
+	jr nz, .gift_item_rand_uninitialized
+	ld a, [hli]
+	cp $52
+	jr nz, .gift_item_rand_uninitialized
+	ld a, [hl]
+	cp $31
+	jr nz, .gift_item_rand_uninitialized
+	ld a, [sGiftItemRandMode]
+	cp NUM_GIFT_ITEM_RAND_MODES
+	jr c, .gift_item_rand_loaded
+.gift_item_rand_uninitialized
+	xor a
+.gift_item_rand_loaded
+	ld [wGiftItemRandMode], a
 
 	call CloseSRAM
 	; Sanitize wPermafaint on load: preserve only the two user-setting bits (0=permadeath,

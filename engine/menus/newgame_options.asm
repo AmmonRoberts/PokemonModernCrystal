@@ -24,8 +24,9 @@ DEF NUM_NEWGAMEOPTIONS_PAGE2 EQU const_value ; 7
 ; Page 3: More Randomizer options
 	const_def
 	const NEWGAMEOPT_LEVEL_MOVE_RAND ; 0
-	const NEWGAMEOPT_PAGE3_CONTINUE  ; 1
-DEF NUM_NEWGAMEOPTIONS_PAGE3 EQU const_value ; 2
+	const NEWGAMEOPT_GIFT_ITEM_RAND
+	const NEWGAMEOPT_PAGE3_CONTINUE
+DEF NUM_NEWGAMEOPTIONS_PAGE3 EQU const_value
 
 ; Page 4: Modernization options
 	const_def
@@ -295,6 +296,8 @@ StringNewGameOptionsPage3:
 	db "RANDOMIZERS   3/7<LF>"
 	db "LEVEL-UP MOVES<LF>"
 	db "     :<LF>"
+	db "GIFT ITEMS<LF>"
+	db "     :<LF>"
 	db "CONTINUE@"
 
 StringNewGameOptionsPage4:
@@ -401,6 +404,7 @@ GetNewGameOptionPointer:
 .PointersPage3:
 ; entries correspond to NEWGAMEOPT_* constants (Page 3 - More Randomizers)
 	dw NewGameOptions_LevelMoveRandomization
+	dw NewGameOptions_GiftItemRandomization
 	dw NewGameOptions_Continue
 
 .PointersPage4:
@@ -437,31 +441,9 @@ GetNewGameOptionPointer:
 	dw NewGameOptions_KantoChallenge
 	dw NewGameOptions_Continue
 NewGameOptions_BerryRandomization:
-	ldh a, [hJoyPressed]
-	bit B_PAD_LEFT, a
-	jr nz, .Toggle
-	bit B_PAD_RIGHT, a
-	jr z, .NonePressed
-.Toggle:
-	ld hl, wRandoFlags
-	ld a, [hl]
-	xor 1 << RANDFLAG_BERRY_RAND_F
-	ld [hl], a
-.NonePressed:
-	ld a, [wRandoFlags]
-	bit RANDFLAG_BERRY_RAND_F, a
-	jr nz, .Randomized
-	ld de, .Standard
-	jr .Display
-.Randomized:
-	ld de, .Randomized_str
-.Display:
-	hlcoord 8, 12
-	call PlaceString
+	farcall BerryRandomizationOptionHandler
 	and a
 	ret
-.Standard:     db "STANDARD  @"
-.Randomized_str: db "RANDOMIZED@"
 
 NewGameOptions_ItemRandomization:
 	ldh a, [hJoyPressed]
@@ -1365,6 +1347,11 @@ NewGameOptions_KantoChallenge:
 
 NewGameOptions_LevelMoveRandomization:
 	farcall LevelMoveRandOptionHandler
+	and a
+	ret
+
+NewGameOptions_GiftItemRandomization:
+	farcall GiftItemRandOptionHandler
 	and a
 	ret
 

@@ -93,6 +93,7 @@ GetNewGameOptionDescString:
 	dw .desc_tm_learn
 .DescPage3:
 	dw .desc_level_moves
+	dw .desc_gift_items
 .DescPage4:
 	dw .desc_tm_mode
 	dw .desc_exp_mult
@@ -151,6 +152,12 @@ GetNewGameOptionDescString:
 	db "found in item<LF>"
 	db "balls on the<LF>"
 	db "ground.@"
+
+.desc_gift_items:
+	db "Randomizes or<LF>"
+	db "disables<LF>"
+	db "non-story gift<LF>"
+	db "items.@"
 
 .desc_gift:
 	db "Randomizes or<LF>"

@@ -25,6 +25,12 @@ DEF GIFT_RAND_RANDOMIZED EQU 1 ; random species substituted for the gift
 DEF GIFT_RAND_DISABLED   EQU 2 ; gift Pokémon are not given at all
 DEF NUM_GIFT_RAND_MODES  EQU 3
 
+; Gift item randomizer mode (stored in wGiftItemRandMode)
+DEF GIFT_ITEM_RAND_STANDARD   EQU 0
+DEF GIFT_ITEM_RAND_RANDOMIZED EQU 1
+DEF GIFT_ITEM_RAND_DISABLED   EQU 2
+DEF NUM_GIFT_ITEM_RAND_MODES  EQU 3
+
 ; Static encounter randomizer mode (stored in wStaticRandMode, see ram/wram.asm)
 DEF STATIC_RAND_STANDARD   EQU 0 ; standard species (default)
 DEF STATIC_RAND_RANDOMIZED EQU 1 ; random species substituted, level preserved

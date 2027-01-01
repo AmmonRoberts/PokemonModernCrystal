@@ -15,7 +15,7 @@ DarkCaveBlackthornEntrancePharmacistScript:
 	iftrue .GotBlackglasses
 	writetext DarkCaveBlackthornEntrancePharmacistText1
 	promptbutton
-	verbosegiveitem BLACKGLASSES
+	verbosegivegift BLACKGLASSES
 	iffalse .PackFull
 	setevent EVENT_GOT_BLACKGLASSES_IN_DARK_CAVE
 .GotBlackglasses:

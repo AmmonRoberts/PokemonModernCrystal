@@ -66,9 +66,13 @@ BlackthornGymClairScript:
 	iftrue .GotTM24
 	writetext BlackthornGymClairText_YouKeptMeWaiting
 	promptbutton
-	giveitem TM_DRAGONBREATH
+	setval TM_DRAGONBREATH
+	callasm RandomizeGiftItem
+	iffalse .GiftDisabled
+	giveitem ITEM_FROM_MEM
 	iffalse .BagFull
-	getitemname STRING_BUFFER_3, TM_DRAGONBREATH
+	readmem wCurItem
+	getitemname STRING_BUFFER_3, USE_SCRIPT_VAR
 	writetext BlackthornGymText_ReceivedTM24
 	playsound SFX_ITEM
 	waitsfx
@@ -76,6 +80,12 @@ BlackthornGymClairScript:
 	setevent EVENT_GOT_TM24_DRAGONBREATH
 	writetext BlackthornGymClairText_DescribeTM24
 	promptbutton
+	sjump .GotTM24
+
+.GiftDisabled:
+	farwritetext GiftItemsDisabledText
+	promptbutton
+	setevent EVENT_GOT_TM24_DRAGONBREATH
 	sjump .GotTM24
 
 .BagFull:

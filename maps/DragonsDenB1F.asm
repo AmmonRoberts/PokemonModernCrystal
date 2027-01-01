@@ -54,9 +54,13 @@ DragonsDenB1F_ClairScene:
 	opentext
 	writetext ClairText_GiveDragonbreathDragonDen
 	promptbutton
-	giveitem TM_DRAGONBREATH
+	setval TM_DRAGONBREATH
+	callasm RandomizeGiftItem
+	iffalse .GiftDisabled
+	giveitem ITEM_FROM_MEM
 	iffalse .BagFull
-	getitemname STRING_BUFFER_3, TM_DRAGONBREATH
+	readmem wCurItem
+	getitemname STRING_BUFFER_3, USE_SCRIPT_VAR
 	writetext Text_ReceivedTM24
 	playsound SFX_ITEM
 	waitsfx
@@ -66,6 +70,13 @@ DragonsDenB1F_ClairScene:
 	promptbutton
 	writetext ClairText_WhatsTheMatterDragonDen
 	waitbutton
+	closetext
+	sjump .FinishClair
+
+.GiftDisabled:
+	farwritetext GiftItemsDisabledText
+	promptbutton
+	setevent EVENT_GOT_TM24_DRAGONBREATH
 	closetext
 	sjump .FinishClair
 

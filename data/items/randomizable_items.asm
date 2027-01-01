@@ -1,7 +1,8 @@
 ; See constants\randomizer_constants.asm for the definition of NUM_RANDOMIZABLE_ITEMS.
 RandomizableItems::
-; List of items that can be randomized in overworld item balls
-; Excludes: HMs, key items, and progression-critical items
+; List of items that can be randomized in overworld item balls and gifts
+; Excludes HMs and key items. Gift selection also excludes field-move TMs.
+	table_width 1
 	db ULTRA_BALL
 	db GREAT_BALL
 	db POKE_BALL
@@ -179,3 +180,4 @@ RandomizableItems::
 	db TM_DOUBLE_EDGE
 	db TM_AURORA_BEAM
 	db TM_METAL_CLAW
+	assert_table_length NUM_RANDOMIZABLE_ITEMS

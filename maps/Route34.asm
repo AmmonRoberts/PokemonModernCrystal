@@ -303,7 +303,7 @@ TrainerPicnickerGina1:
 
 .LeafStone:
 	scall .Gift
-	verbosegiveitem LEAF_STONE
+	verbosegivegift LEAF_STONE
 	iffalse .BagFull
 	clearflag ENGINE_GINA_HAS_LEAF_STONE
 	setevent EVENT_GINA_GAVE_LEAF_STONE
@@ -460,7 +460,7 @@ TrainerCooltrainerfKate:
 	iftrue .GotSoftSand
 	writetext CooltrainerfKateOfferSoftSandText
 	promptbutton
-	verbosegiveitem SOFT_SAND
+	verbosegivegift SOFT_SAND
 	iffalse .BagFull
 	setevent EVENT_GOT_SOFT_SAND_FROM_KATE
 .GotSoftSand:

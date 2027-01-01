@@ -14,7 +14,7 @@ Route5CleanseTagHouseGrannyScript:
 	iftrue .GotCleanseTag
 	writetext Route5CleanseTagHouseGrannyText1
 	promptbutton
-	verbosegiveitem CLEANSE_TAG
+	verbosegivegift CLEANSE_TAG
 	iffalse .NoRoom
 	setevent EVENT_GOT_CLEANSE_TAG
 .GotCleanseTag:
